@@ -8,11 +8,11 @@ group = 'org.example'
 version = '0.0.1-SNAPSHOT'
 description = 'Photos_app'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
+//java {
+//    toolchain {
+//        languageVersion = JavaLanguageVersion.of(17)
+//    }
+//}
 
 configurations {
     compileOnly {
