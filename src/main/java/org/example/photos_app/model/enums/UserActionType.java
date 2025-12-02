@@ -1,4 +1,4 @@
-package org.example.photos_app.model;
+package org.example.photos_app.model.enums;
 
 public enum UserActionType {
     REGISTER,

@@ -2,6 +2,7 @@ package org.example.photos_app.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.example.photos_app.model.enums.UserActionType;
 
 import java.time.LocalDateTime;
 
