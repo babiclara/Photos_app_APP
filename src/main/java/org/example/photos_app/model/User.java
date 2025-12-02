@@ -3,7 +3,6 @@ package org.example.photos_app.model;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.security.AuthProvider;
 import java.time.LocalDateTime;
 
 @Entity
