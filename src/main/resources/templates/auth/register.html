@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="">
 <head>
     <title>Register</title>
 </head>
@@ -11,37 +11,47 @@
 
     <div>
         <label>Display Name</label>
-        <input th:field="*{displayName}" required />
+        <label>
+            <input th:field="*{displayName}" required />
+        </label>
         <span th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
     </div>
 
     <div>
         <label>Email</label>
-        <input th:field="*{email}" type="email" required />
+        <label>
+            <input th:field="*{email}" type="email" required />
+        </label>
         <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
     </div>
 
     <div>
         <label>Password</label>
-        <input th:field="*{password}" type="password" required />
+        <label>
+            <input th:field="*{password}" type="password" required />
+        </label>
         <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
     </div>
 
     <div>
         <label>Confirm Password</label>
-        <input th:field="*{confirmPassword}" type="password" required />
+        <label>
+            <input th:field="*{confirmPassword}" type="password" required />
+        </label>
         <span th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
     </div>
 
     <div>
         <label>Subscription Package</label>
-        <select th:field="*{packageName}" required>
-            <option value="">Select package</option>
-            <option th:each="p : ${packages}"
-                    th:value="${p.name}"
-                    th:text="${p.name}">
-            </option>
-        </select>
+        <label>
+            <select th:field="*{packageName}" required>
+                <option value="">Select package</option>
+                <option th:each="p : ${packages}"
+                        th:value="${p.name}"
+                        th:text="${p.name}">
+                </option>
+            </select>
+        </label>
         <span th:if="${#fields.hasErrors('packageName')}" th:errors="*{packageName}"></span>
     </div>
 

@@ -17,7 +17,7 @@ public class SubscriptionPackage {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String name; // free, pro, gold
+    private String name;
 
     private Integer maxDailyUploads;
     private Long maxTotalStorageMb;

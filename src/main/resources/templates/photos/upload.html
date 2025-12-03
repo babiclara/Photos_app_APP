@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+      lang="">
 <head>
     <meta charset="UTF-8">
     <title>Upload photo</title>
@@ -9,7 +9,11 @@
 
 <h1>Upload photo</h1>
 
+<!--/*@thymesVar id="success" type=""*/-->
+<!--/*@thymesVar id="success" type=""*/-->
 <div th:if="${success}" th:text="${success}" style="color:green"></div>
+<!--/*@thymesVar id="error" type=""*/-->
+<!--/*@thymesVar id="error" type=""*/-->
 <div th:if="${error}" th:text="${error}" style="color:red"></div>
 
 <form th:action="@{/photos/upload}" method="post" enctype="multipart/form-data">
