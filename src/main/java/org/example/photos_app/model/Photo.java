@@ -2,9 +2,8 @@ package org.example.photos_app.model;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.example.photos_app.model.enums.ImageFormat;
-
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -20,29 +19,30 @@ public class Photo {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "owner_id")
+    // who uploaded the photo
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
     private User owner;
 
-    @Column(length = 500)
-    private String description;
-
-    private LocalDateTime uploadDateTime;
-
-    @Column(nullable = false)
+    // *** NEW: path on disk (DB column original_file_path, NOT NULL) ***
+    @Column(name = "original_file_path", nullable = false)
     private String originalFilePath;
 
-    private String processedFilePath;
+    // stored filename on disk (UUID_...)
+    @Column(nullable = false)
+    private String filename;
 
+    // original filename from user’s computer
+    @Column(name = "original_filename", nullable = false)
+    private String originalFilename;
+
+    // size in bytes
+    @Column(name = "size_bytes", nullable = false)
     private Long sizeBytes;
-    private Integer width;
-    private Integer height;
 
-    @Enumerated(EnumType.STRING)
-    private ImageFormat format;
-
-    @Column(length = 1000)
-    private String appliedFilters;
+    // when it was uploaded
+    @Column(name = "upload_date_time", nullable = false)
+    private LocalDateTime uploadDateTime;
 
     @ManyToMany
     @JoinTable(
@@ -50,5 +50,6 @@ public class Photo {
             joinColumns = @JoinColumn(name = "photo_id"),
             inverseJoinColumns = @JoinColumn(name = "hashtag_id")
     )
-    private Set<Hashtag> hashtags;
+    @Builder.Default
+    private Set<Hashtag> hashtags = new HashSet<>();
 }

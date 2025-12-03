@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My photos</title>
+</head>
+<body>
+
+<h1>My photos</h1>
+
+<div th:if="${page.content.isEmpty()}">
+    <p>You don't have any photos yet.</p>
+</div>
+
+<div th:if="${!page.content.isEmpty()}">
+    <ul>
+        <li th:each="photo : ${page.content}">
+            <img th:src="@{'/uploads/' + ${photo.filename}}" alt="photo" width="150"/>
+            <span th:text="${photo.originalFilename}"></span>
+            (<span th:text="${photo.sizeBytes}"></span> bytes)
+        </li>
+    </ul>
+</div>
+
+<p><a th:href="@{/photos/upload}">Upload new photo</a></p>
+<p><a th:href="@{/}">Home</a></p>
+
+</body>
+</html>

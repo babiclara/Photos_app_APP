@@ -5,10 +5,14 @@ import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
 import org.example.photos_app.repository.PhotoRepository;
 import org.example.photos_app.service.PhotoService;
+import org.example.photos_app.service.StorageService;
+import org.example.photos_app.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 
 @Service
@@ -16,6 +20,30 @@ import java.time.LocalDateTime;
 public class PhotoServiceImpl implements PhotoService {
 
     private final PhotoRepository photoRepository;
+    private final StorageService storageService;
+    private final UserService userService;
+
+    @Override
+    public Photo uploadPhoto(User owner, MultipartFile file) throws IOException {
+
+        long sizeBytes = file.getSize();
+
+        userService.updateUserUsageOnUpload(owner, sizeBytes);
+
+        String storedFilename = storageService.saveFile(file);
+
+        Photo photo = new Photo();
+        photo.setOwner(owner);
+
+        photo.setOriginalFilePath(storedFilename);
+        photo.setFilename(storedFilename);
+        photo.setOriginalFilename(file.getOriginalFilename());
+        photo.setSizeBytes(sizeBytes);
+        photo.setUploadDateTime(LocalDateTime.now());
+
+        return photoRepository.save(photo);
+    }
+
 
     @Override
     public Photo save(Photo photo) {

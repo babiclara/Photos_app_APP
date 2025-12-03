@@ -1,9 +1,29 @@
 <!DOCTYPE html>
-<html lang="">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-    <title>Photos App</title>
+    <meta charset="UTF-8">
+    <title>Photos app</title>
 </head>
 <body>
-<h1>Welcome to Photos App</h1>
+
+<h1>Photos app</h1>
+
+<div>
+    <span sec:authorize="isAuthenticated()">
+        Logged in as <span sec:authentication="name"></span> |
+        <a th:href="@{/photos/my}">My photos</a> |
+        <a th:href="@{/photos/upload}">Upload</a> |
+        <a th:href="@{/logout}">Logout</a>
+    </span>
+
+    <span sec:authorize="isAnonymous()">
+        <a th:href="@{/login}">Login</a> |
+        <a th:href="@{/register}">Register</a>
+    </span>
+</div>
+
+
+
 </body>
 </html>

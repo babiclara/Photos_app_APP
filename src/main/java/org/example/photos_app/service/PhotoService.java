@@ -4,10 +4,14 @@ import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 
 public interface PhotoService {
+
+    Photo uploadPhoto(User owner, MultipartFile file) throws IOException;
 
     Photo save(Photo photo);
 
