@@ -9,6 +9,8 @@ import org.example.photos_app.model.enums.UserRole;
 import org.example.photos_app.repository.UserRepository;
 import org.example.photos_app.service.UserActionLogService;
 import org.example.photos_app.service.UserService;
+import org.example.photos_app.service.strategy.UsageLimitStrategy;
+import org.example.photos_app.service.strategy.UsageLimitStrategyFactory;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -135,41 +137,16 @@ public class UserServiceImpl implements UserService, UserDetailsService {
             throw new IllegalStateException("User has no subscription package.");
         }
 
-        if (user.getLastUploadAt() != null &&
-                !user.getLastUploadAt().toLocalDate().isEqual(LocalDate.now())) {
-            user.setUploadsToday(0);
-        }
+        UsageLimitStrategy strategy = UsageLimitStrategyFactory.forPackage(pack);
 
-        long photoSizeMb = bytesToMb(photoSizeBytes);
-
-        Integer uploadsToday = user.getUploadsToday() != null ? user.getUploadsToday() : 0;
-        long currentStorageMb = user.getCurrentStorageUsedMb() != null ? user.getCurrentStorageUsedMb() : 0L;
-
-        int newUploadsToday = uploadsToday + 1;
-        long newStorageMb = currentStorageMb + photoSizeMb;
-
-        if (pack.getMaxPhotoSizeMb() != null && photoSizeMb > pack.getMaxPhotoSizeMb()) {
-            throw new IllegalStateException("Photo is larger than allowed for your package.");
-        }
-
-        if (pack.getMaxDailyUploads() != null && newUploadsToday > pack.getMaxDailyUploads()) {
-            throw new IllegalStateException("You exceeded the daily upload limit.");
-        }
-
-        if (pack.getMaxTotalStorageMb() != null && newStorageMb > pack.getMaxTotalStorageMb()) {
-            throw new IllegalStateException("You exceeded the total storage limit.");
-        }
-
-        user.setUploadsToday(newUploadsToday);
-        user.setCurrentStorageUsedMb(newStorageMb);
-        user.setLastUploadAt(LocalDateTime.now());
+        strategy.validateAndUpdateUsage(user, photoSizeBytes);
 
         userRepository.save(user);
 
         userActionLogService.log(
                 user,
                 UserActionType.UPLOAD_PHOTO,
-                "Uploaded photo, size=" + photoSizeMb + " MB",
+                "Uploaded photo, size=" + bytesToMb(photoSizeBytes) + " MB",
                 null
         );
     }
