@@ -1,4 +1,4 @@
-package org.example.photos_app.controllers;
+package org.example.photos_app.controller;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

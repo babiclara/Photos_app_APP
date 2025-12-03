@@ -3,29 +3,51 @@ package org.example.photos_app.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.SubscriptionPackage;
 import org.example.photos_app.model.User;
-import org.example.photos_app.model.UserActionLog;
-import org.example.photos_app.model.enums.UserActionType;
 import org.example.photos_app.model.enums.AuthProvider;
+import org.example.photos_app.model.enums.UserActionType;
 import org.example.photos_app.model.enums.UserRole;
-import org.example.photos_app.repository.UserActionLogRepository;
 import org.example.photos_app.repository.UserRepository;
+import org.example.photos_app.service.UserActionLogService;
 import org.example.photos_app.service.UserService;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class UserServiceImpl implements UserService {
+public class UserServiceImpl implements UserService, UserDetailsService {
 
     private final UserRepository userRepository;
-    private final UserActionLogRepository userActionLogRepository;
+    private final UserActionLogService userActionLogService;
     private final PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UsernameNotFoundException(
+                        "User not found with email: " + email));
+
+        GrantedAuthority authority =
+                new SimpleGrantedAuthority("ROLE_" + user.getRole().name());
+
+        return new org.springframework.security.core.userdetails.User(
+                user.getEmail(),
+                user.getPasswordHash(),
+                List.of(authority)
+        );
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -63,8 +85,12 @@ public class UserServiceImpl implements UserService {
 
         User saved = userRepository.save(user);
 
-        logAction(saved, UserActionType.REGISTER,
-                "Local registration with package " + (pack != null ? pack.getName() : "NONE"));
+        userActionLogService.log(
+                saved,
+                UserActionType.REGISTER,
+                "Local registration with package " + (pack != null ? pack.getName() : "NONE"),
+                null
+        );
 
         return saved;
     }
@@ -90,8 +116,12 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(user);
 
-        logAction(user, UserActionType.CHANGE_PACKAGE,
-                "Changed package to " + newPackage.getName());
+        userActionLogService.log(
+                user,
+                UserActionType.CHANGE_PACKAGE,
+                "Changed package to " + newPackage.getName(),
+                null
+        );
     }
 
     @Override
@@ -136,22 +166,15 @@ public class UserServiceImpl implements UserService {
 
         userRepository.save(user);
 
-        logAction(user, UserActionType.UPLOAD_PHOTO,
-                "Uploaded photo, size=" + photoSizeMb + " MB");
+        userActionLogService.log(
+                user,
+                UserActionType.UPLOAD_PHOTO,
+                "Uploaded photo, size=" + photoSizeMb + " MB",
+                null
+        );
     }
 
     private long bytesToMb(long bytes) {
         return bytes / (1024 * 1024);
-    }
-
-    private void logAction(User user, UserActionType actionType, String description) {
-        UserActionLog log = new UserActionLog();
-        log.setUser(user);
-        log.setActionType(actionType);
-        log.setDescription(description);
-        log.setTimestamp(LocalDateTime.now());
-        log.setIpAddress(null);
-
-        userActionLogRepository.save(log);
     }
 }
