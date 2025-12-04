@@ -8,9 +8,12 @@ import org.example.photos_app.service.UserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,15 +31,63 @@ public class PhotoController {
     private final PhotoService photoService;
     private final UserService userService;
 
+
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof UserDetails userDetails)) {
+
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
             throw new IllegalStateException("No authenticated user");
         }
-        String email = userDetails.getUsername();
-        return userService.findByEmail(email)
-                .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+
+        if (auth instanceof OAuth2AuthenticationToken oauthToken) {
+            return resolveOAuth2User(oauthToken);
+        }
+
+        //local user
+        if (auth.getPrincipal() instanceof UserDetails userDetails) {
+            String email = userDetails.getUsername();
+            return userService.findByEmail(email)
+                    .orElseThrow(() -> new IllegalStateException("User not found: " + email));
+        }
+
+        throw new IllegalStateException("Unsupported authentication type: " + auth.getClass());
     }
+
+    private User resolveOAuth2User(OAuth2AuthenticationToken oauthToken) {
+        OAuth2User oAuth2User = oauthToken.getPrincipal();
+        String registrationId = oauthToken.getAuthorizedClientRegistrationId();
+
+        String email;
+        String displayName;
+
+        if ("google".equals(registrationId)) {
+            email = (String) oAuth2User.getAttribute("email");
+            displayName = (String) oAuth2User.getAttribute("name");
+        } else if ("github".equals(registrationId)) {
+            email = (String) oAuth2User.getAttribute("email");
+            String login = (String) oAuth2User.getAttribute("login");
+
+            if (email == null && login != null) {
+                email = login + "@github.local";
+            }
+
+            displayName = (String) oAuth2User.getAttribute("name");
+            if (displayName == null) {
+                displayName = login;
+            }
+        } else {
+            throw new IllegalStateException("Unsupported OAuth2 provider: " + registrationId);
+        }
+
+        if (email == null) {
+            throw new IllegalStateException("Cannot determine email for OAuth2 user");
+        }
+
+        String providerUserId = oAuth2User.getName();
+
+        return userService.handleOAuthLogin(registrationId, email, displayName, providerUserId);
+    }
+
 
     @GetMapping("/upload")
     public String showUploadForm() {

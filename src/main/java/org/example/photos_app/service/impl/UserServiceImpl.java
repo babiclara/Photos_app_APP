@@ -7,6 +7,7 @@ import org.example.photos_app.model.enums.AuthProvider;
 import org.example.photos_app.model.enums.UserActionType;
 import org.example.photos_app.model.enums.UserRole;
 import org.example.photos_app.repository.UserRepository;
+import org.example.photos_app.service.SubscriptionPackageService;
 import org.example.photos_app.service.UserActionLogService;
 import org.example.photos_app.service.UserService;
 import org.example.photos_app.service.strategy.UsageLimitStrategy;
@@ -33,6 +34,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private final UserRepository userRepository;
     private final UserActionLogService userActionLogService;
     private final PasswordEncoder passwordEncoder;
+    private final SubscriptionPackageService subscriptionPackageService;
 
     @Override
     @Transactional(readOnly = true)
@@ -149,6 +151,48 @@ public class UserServiceImpl implements UserService, UserDetailsService {
                 "Uploaded photo, size=" + bytesToMb(photoSizeBytes) + " MB",
                 null
         );
+    }
+
+    @Override
+    public User handleOAuthLogin(String registrationId, String email, String displayName, String providerUserId) {
+
+        AuthProvider provider = switch (registrationId) {
+            case "google" -> AuthProvider.GOOGLE;
+            case "github" -> AuthProvider.GITHUB;
+            default -> AuthProvider.LOCAL;
+        };
+
+        Optional<User> existingOpt = userRepository.findByEmail(email);
+        if (existingOpt.isPresent()) {
+            User existing = existingOpt.get();
+            existing.setAuthProvider(provider);
+            existing.setProviderUserId(providerUserId);
+            return userRepository.save(existing);
+        }
+        SubscriptionPackage defaultPack = subscriptionPackageService
+                .findByName("FREE")
+                .orElseThrow(() -> new IllegalStateException("Default FREE package not found"));
+
+        User user = new User();
+        user.setEmail(email);
+        user.setDisplayName(displayName != null ? displayName : email);
+        user.setAuthProvider(provider);
+        user.setProviderUserId(providerUserId);
+        user.setRole(UserRole.USER);
+        user.setSubscriptionPackage(defaultPack);
+        user.setCurrentStorageUsedMb(0L);
+        user.setUploadsToday(0);
+        user.setLastPackageChangeAt(LocalDateTime.now());
+
+        User saved = userRepository.save(user);
+
+        userActionLogService.log(
+                saved,
+                UserActionType.REGISTER,
+                "OAuth2 registration with provider " + provider,
+                null
+        );
+        return saved;
     }
 
     private long bytesToMb(long bytes) {
