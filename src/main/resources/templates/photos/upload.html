@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-      lang="">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Upload photo</title>
@@ -9,20 +8,21 @@
 
 <h1>Upload photo</h1>
 
-<!--/*@thymesVar id="success" type=""*/-->
-<!--/*@thymesVar id="success" type=""*/-->
+<div>
+    <a th:href="@{/}">Home</a> |
+    <a th:href="@{/photos/my}">My photos</a> |
+    <a th:href="@{/logout}">Logout</a>
+</div>
+
+<hr/>
+
 <div th:if="${success}" th:text="${success}" style="color:green"></div>
-<!--/*@thymesVar id="error" type=""*/-->
-<!--/*@thymesVar id="error" type=""*/-->
 <div th:if="${error}" th:text="${error}" style="color:red"></div>
 
 <form th:action="@{/photos/upload}" method="post" enctype="multipart/form-data">
     <input type="file" name="file" required/>
     <button type="submit">Upload</button>
 </form>
-
-<p><a th:href="@{/photos/my}">My photos</a></p>
-<p><a th:href="@{/}">Home</a></p>
 
 </body>
 </html>

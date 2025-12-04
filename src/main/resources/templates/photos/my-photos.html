@@ -1,29 +1,36 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>My photos</title>
+    <title>My Photos</title>
 </head>
 <body>
 
 <h1>My photos</h1>
+
+<div>
+    <a th:href="@{/}">Home</a> |
+    <a th:href="@{/photos/upload}">Upload new photo</a> |
+    <a th:href="@{/logout}">Logout</a>
+</div>
+
+<hr/>
 
 <div th:if="${page.content.isEmpty()}">
     <p>You don't have any photos yet.</p>
 </div>
 
 <div th:if="${!page.content.isEmpty()}">
-    <ul>
-        <li th:each="photo : ${page.content}">
+    <div style="display:flex; flex-wrap:wrap; gap:16px;">
+        <div th:each="photo : ${page.content}" style="text-align:center;">
             <img th:src="@{'/uploads/' + ${photo.filename}}" alt="photo" width="150"/>
-            <span th:text="${photo.originalFilename}"></span>
-            (<span th:text="${photo.sizeBytes}"></span> bytes)
-        </li>
-    </ul>
+            <div>
+                <span th:text="${photo.originalFilename}"></span><br/>
+                <small th:text="${photo.sizeBytes + ' bytes'}"></small>
+            </div>
+        </div>
+    </div>
 </div>
-
-<p><a th:href="@{/photos/upload}">Upload new photo</a></p>
-<p><a th:href="@{/}">Home</a></p>
 
 </body>
 </html>

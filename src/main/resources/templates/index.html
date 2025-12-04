@@ -1,17 +1,18 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="">
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Photos app</title>
+    <title>Photos App</title>
 </head>
 <body>
 
-<h1>Photos app</h1>
+<h1>Photos App</h1>
 
 <div>
     <span sec:authorize="isAuthenticated()">
-        Logged in as <span sec:authentication="name"></span> |
+        Logged in as <strong><span sec:authentication="name"></span></strong> |
         <a th:href="@{/photos/my}">My photos</a> |
         <a th:href="@{/photos/upload}">Upload</a> |
         <a th:href="@{/logout}">Logout</a>
@@ -23,7 +24,31 @@
     </span>
 </div>
 
+<hr/>
 
+<h2>Latest uploaded photos</h2>
+
+<div th:if="${photos == null or #lists.isEmpty(photos)}">
+    <p>No photos have been uploaded yet.</p>
+</div>
+
+<div th:if="${photos != null and !#lists.isEmpty(photos)}">
+    <div style="display:flex; flex-wrap:wrap; gap:16px;">
+        <div th:each="photo : ${photos}" style="text-align:center;">
+            <img th:src="@{'/uploads/' + ${photo.filename}}"
+                 alt="photo"
+                 width="150"/>
+            <div>
+                <span th:text="${photo.originalFilename}">filename</span><br/>
+                <small th:text="${photo.sizeBytes + ' bytes'}">size</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p>
+    <a th:href="@{/photos/latest}">View more photos</a>
+</p>
 
 </body>
 </html>

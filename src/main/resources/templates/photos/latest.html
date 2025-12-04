@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Latest Photos</title>
+</head>
+<body>
+
+<h1>Latest Photos</h1>
+
+<div>
+    <a th:href="@{/}">Home</a>
+
+    <span sec:authorize="isAuthenticated()">
+        | <a th:href="@{/photos/my}">My photos</a>
+        | <a th:href="@{/photos/upload}">Upload</a>
+        | <a th:href="@{/logout}">Logout</a>
+    </span>
+
+    <span sec:authorize="isAnonymous()">
+        | <a th:href="@{/login}">Login</a>
+        | <a th:href="@{/register}">Register</a>
+    </span>
+</div>
+
+<hr/>
+
+<div th:if="${photos == null or #lists.isEmpty(photos)}">
+    <p>No photos have been uploaded yet.</p>
+</div>
+
+<div th:if="${photos != null and !#lists.isEmpty(photos)}">
+    <div style="display:flex; flex-wrap:wrap; gap:16px;">
+        <div th:each="photo : ${photos}" style="text-align:center;">
+            <img th:src="@{'/uploads/' + ${photo.filename}}"
+                 alt="photo"
+                 width="150"/>
+            <div>
+                <span th:text="${photo.originalFilename}"></span><br/>
+                <small th:text="${photo.sizeBytes + ' bytes'}"></small>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

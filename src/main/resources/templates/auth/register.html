@@ -1,63 +1,60 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="">
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>Register</title>
 </head>
 <body>
 
-<h2>Create an Account</h2>
+<h1>Create an Account</h1>
+
+<p><a th:href="@{/}">Back to Home</a></p>
 
 <form th:action="@{/register}" th:object="${form}" method="post">
 
     <div>
         <label>Display Name</label>
-        <label>
-            <input th:field="*{displayName}" required />
-        </label>
+        <input th:field="*{displayName}" required/>
         <span th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></span>
     </div>
 
     <div>
         <label>Email</label>
-        <label>
-            <input th:field="*{email}" type="email" required />
-        </label>
+        <input th:field="*{email}" type="email" required/>
         <span th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
     </div>
 
     <div>
         <label>Password</label>
-        <label>
-            <input th:field="*{password}" type="password" required />
-        </label>
+        <input th:field="*{password}" type="password" required/>
         <span th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
     </div>
 
     <div>
         <label>Confirm Password</label>
-        <label>
-            <input th:field="*{confirmPassword}" type="password" required />
-        </label>
+        <input th:field="*{confirmPassword}" type="password" required/>
         <span th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
     </div>
 
     <div>
         <label>Subscription Package</label>
-        <label>
-            <select th:field="*{packageName}" required>
-                <option value="">Select package</option>
-                <option th:each="p : ${packages}"
-                        th:value="${p.name}"
-                        th:text="${p.name}">
-                </option>
-            </select>
-        </label>
+        <select th:field="*{packageName}" required>
+            <option value="">Select package</option>
+            <option th:each="p : ${packages}"
+                    th:value="${p.name}"
+                    th:text="${p.name}">
+            </option>
+        </select>
         <span th:if="${#fields.hasErrors('packageName')}" th:errors="*{packageName}"></span>
     </div>
 
     <button type="submit">Register</button>
 
 </form>
+
+<p>
+    Already have an account? <a th:href="@{/login}">Login here</a>.
+</p>
 
 </body>
 </html>
