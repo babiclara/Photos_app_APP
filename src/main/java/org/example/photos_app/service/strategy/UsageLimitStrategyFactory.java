@@ -1,5 +1,7 @@
 package org.example.photos_app.service.strategy;
 
+//STRATEGY DESIGN PATTERN
+
 import org.example.photos_app.model.SubscriptionPackage;
 
 public class UsageLimitStrategyFactory {
