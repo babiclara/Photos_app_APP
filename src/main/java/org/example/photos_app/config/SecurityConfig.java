@@ -24,11 +24,9 @@ public class SecurityConfig {
                                 "/css/**", "/js/**", "/images/**")
                         .permitAll()
 
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+
                         .requestMatchers("/user/**", "/photos/**").authenticated()
-
-
-                        .requestMatchers("/admin/**")
-                        .hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -37,14 +35,31 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/user/home", true)
+                        .successHandler((request, response, authentication) -> {
+                            boolean isAdmin = authentication.getAuthorities().stream()
+                                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+                            if (isAdmin) {
+                                response.sendRedirect("/admin/home");
+                            } else {
+                                response.sendRedirect("/user/home");
+                            }
+                        })
                         .permitAll()
                 )
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
-                        .defaultSuccessUrl("/user/home", true)
-                )
+                        .successHandler((request, response, authentication) -> {
+                            boolean isAdmin = authentication.getAuthorities().stream()
+                                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
+                            if (isAdmin) {
+                                response.sendRedirect("/admin/home");
+                            } else {
+                                response.sendRedirect("/user/home");
+                            }
+                        })
+                )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/")
@@ -59,3 +74,4 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 }
+

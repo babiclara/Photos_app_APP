@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       lang="en">
 <head>
     <meta charset="UTF-8">
@@ -10,31 +9,20 @@
 </head>
 <body>
 
-<!-- shared navbar -->
 <div th:replace="fragments/navbar :: mainNavbar"></div>
 
 <main class="container py-4">
 
-    <!-- welcome + user info -->
     <div class="mb-4">
         <h1 class="h3 mb-1">PhotosApp</h1>
-        <p class="text-muted">
-            Upload, manage and browse photos in your personal gallery.
-        </p>
 
         <div th:if="${currentUser != null}" class="alert alert-secondary py-2 small mb-0">
             Logged in as
             <strong th:text="${currentUser.displayName}">User</strong>.
             <a th:href="@{/user/home}" class="ms-1">Go to your dashboard.</a>
         </div>
-
-        <div th:if="${currentUser == null}" class="small text-muted">
-            <a th:href="@{/login}">Login</a> or
-            <a th:href="@{/register}">create an account</a> to start uploading.
-        </div>
     </div>
-
-    <!-- latest photos -->
+<!--
     <section>
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2 class="h5 mb-0">Latest uploaded photos</h2>
@@ -71,6 +59,7 @@
             </div>
         </div>
     </section>
+    -->
 
 </main>
 
