@@ -29,4 +29,10 @@ public class SubscriptionPackageServiceImpl implements SubscriptionPackageServic
     public SubscriptionPackage save(SubscriptionPackage pack) {
         return subscriptionPackageRepository.save(pack);
     }
+
+//    @Override
+//    public Optional<SubscriptionPackage> findById(Long id) {
+//        return subscriptionPackageRepository.findById(id);
+//    }
+
 }

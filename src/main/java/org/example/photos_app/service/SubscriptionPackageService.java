@@ -12,4 +12,7 @@ public interface SubscriptionPackageService {
     Optional<SubscriptionPackage> findByName(String name);
 
     SubscriptionPackage save(SubscriptionPackage pack);
+
+//    Optional<SubscriptionPackage> findById(Long id);
+
 }

@@ -115,13 +115,23 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         if (user == null || newPackage == null) {
             throw new IllegalArgumentException("User and new package must not be null.");
         }
+//
+//        if (newPackage.equals(user.getSubscriptionPackage())
+//                || newPackage.equals(user.getRequestedSubscriptionPackage())) {
+//            throw new IllegalStateException("You are already on this package or it is already requested.");
+//        }
 
         if (user.getLastPackageChangeAt() != null &&
                 user.getLastPackageChangeAt().toLocalDate().isEqual(LocalDate.now())) {
             throw new IllegalStateException("You can change package only once per day.");
         }
 
-        user.setSubscriptionPackage(newPackage);
+        LocalDateTime effectiveFrom = LocalDate.now()
+                .plusDays(1)
+                .atStartOfDay();
+
+//        user.setRequestedSubscriptionPackage(newPackage);
+//        user.setRequestedPackageEffectiveDate(effectiveFrom);
         user.setLastPackageChangeAt(LocalDateTime.now());
 
         userRepository.save(user);
@@ -129,7 +139,8 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userActionLogService.log(
                 user,
                 UserActionType.CHANGE_PACKAGE,
-                "Changed package to " + newPackage.getName(),
+                "Requested change to package " + newPackage.getName()
+                        + " effective from " + effectiveFrom,
                 null
         );
     }
