@@ -1,0 +1,29 @@
+body {
+    background-color: #f3f4f6;
+    font-family: 'Inter', sans-serif;
+}
+
+.navbar {
+    background-color: #111827 !important;
+}
+
+.navbar-brand,
+.navbar-nav .nav-link {
+    color: #f9fafb !important;
+}
+
+.navbar-nav .nav-link.active {
+    font-weight: 600;
+}
+
+.app-btn {
+    border-radius: 6px;
+}
+
+.app-card {
+    border-radius: 10px;
+}
+
+.package-badge {
+    background-color: #111827 !important;
+}
