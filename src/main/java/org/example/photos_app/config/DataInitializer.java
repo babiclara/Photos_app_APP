@@ -1,5 +1,6 @@
 package org.example.photos_app.config;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.SubscriptionPackage;
 import org.example.photos_app.model.enums.AuthProvider;
@@ -7,19 +8,21 @@ import org.example.photos_app.model.enums.UserRole;
 import org.example.photos_app.service.SubscriptionPackageService;
 import org.example.photos_app.service.UserService;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@Profile({"dev", "local"})
 public class DataInitializer implements CommandLineRunner {
 
     private final SubscriptionPackageService packageService;
     private final UserService userService;
 
+    @Transactional
     @Override
     public void run(String... args) {
-        SubscriptionPackage free = packageService
-                .findByName("FREE")
+                packageService.findByName("FREE")
                 .orElseGet(() -> packageService.save(
                         SubscriptionPackage.builder()
                                 .name("FREE")
@@ -29,8 +32,7 @@ public class DataInitializer implements CommandLineRunner {
                                 .build()
                 ));
 
-        SubscriptionPackage pro = packageService
-                .findByName("PRO")
+                packageService.findByName("PRO")
                 .orElseGet(() -> packageService.save(
                         SubscriptionPackage.builder()
                                 .name("PRO")
