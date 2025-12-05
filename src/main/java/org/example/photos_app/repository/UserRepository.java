@@ -7,6 +7,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+//REPOSITORY PATTERN
+
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 

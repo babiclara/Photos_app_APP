@@ -23,6 +23,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+//ADAPTER - converting authentification and OAuth2User to user
+//Adapt external representation (security principal) into internal domain object (User)
+
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/photos")
