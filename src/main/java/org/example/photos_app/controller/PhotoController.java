@@ -43,7 +43,6 @@ public class PhotoController {
             return resolveOAuth2User(oauthToken);
         }
 
-        //local user
         if (auth.getPrincipal() instanceof UserDetails userDetails) {
             String email = userDetails.getUsername();
             return userService.findByEmail(email)
