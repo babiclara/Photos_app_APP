@@ -1,10 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      lang="en">
 <head>
+    <meta charset="UTF-8">
     <title>User Home</title>
 </head>
 <body>
-<h1>User Home</h1>
-<p>Welcome, normal user!</p>
+
+<h1>Welcome, <span th:text="${currentUser.displayName}">User</span>!</h1>
+
+<div>
+    <a th:href="@{/}">Home</a> |
+    <a th:href="@{/photos/my}">My Photos</a> |
+    <a th:href="@{/photos/upload}">Upload Photo</a> |
+    <a th:href="@{/photos/latest}">Browse Latest</a> |
+    <a th:href="@{/logout}">Logout</a>
+</div>
+
+<hr/>
+
+<h2>Your Dashboard</h2>
+
+<p>
+    You are currently using the
+    <strong th:text="${currentUser.subscriptionPackage.name}">FREE</strong>
+    package.
+</p>
+
+<ul>
+    <li>Max daily uploads:
+        <span th:text="${currentUser.subscriptionPackage.maxDailyUploads}"></span>
+    </li>
+    <li>Max file size (MB):
+        <span th:text="${currentUser.subscriptionPackage.maxPhotoSizeMb}"></span>
+    </li>
+    <li>Total storage (MB):
+        <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}"></span>
+    </li>
+</ul>
+
+<hr/>
+
+<h3>Quick Actions</h3>
+
+<button onclick="location.href='/photos/upload'">Upload a Photo</button>
+<button onclick="location.href='/photos/my'">View My Photos</button>
+<button onclick="location.href='/'">Back to Home</button>
+
 </body>
 </html>
