@@ -10,6 +10,11 @@ import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+//ADAPTER PATTERN - The method extractCurrentUser() adapts different authentication types
+// (UserDetails, OAuth2AuthenticationToken, OAuth2User) into domain model User.
+
+//DEPENDENCY INJECTION - private final UserService userService, injected via constructor (@RequiredArgsConstructor).
+
 @ControllerAdvice
 @RequiredArgsConstructor
 public class CurrentUserExtractor {

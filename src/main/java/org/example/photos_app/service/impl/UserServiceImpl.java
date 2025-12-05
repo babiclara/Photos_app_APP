@@ -26,6 +26,9 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+//STRATEGY - usage limits per package (each limitstrategy has different rules and we are plugging all of them
+//in the code instead of writing if statements
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -35,6 +38,9 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private final UserActionLogService userActionLogService;
     private final PasswordEncoder passwordEncoder;
     private final SubscriptionPackageService subscriptionPackageService;
+
+    //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
+    //TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
 
     @Override
     @Transactional(readOnly = true)

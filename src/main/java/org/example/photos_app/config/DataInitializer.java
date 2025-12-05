@@ -11,6 +11,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+//BUILDER PATTERN - SubscriptionPackage.builder() build()
+
+//DEPENDENCY INJECTION
+
 @Component
 @RequiredArgsConstructor
 @Profile({"dev", "local"})
