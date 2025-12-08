@@ -27,3 +27,11 @@ body {
 .package-badge {
     background-color: #111827 !important;
 }
+
+.photo-thumb-img {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background-color: #f8f9fa;
+    padding: 5px;
+}
