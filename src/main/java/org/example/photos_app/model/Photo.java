@@ -46,4 +46,7 @@ public class Photo {
     )
     @Builder.Default
     private Set<Hashtag> hashtags = new HashSet<>();
+
+    @Column(length = 500)
+    private String description;
 }

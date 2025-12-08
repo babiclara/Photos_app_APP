@@ -28,7 +28,7 @@ public class PhotoServiceImpl implements PhotoService {
     // and storing it in the database—behind one simple method call.)
 
     @Override
-    public Photo uploadPhoto(User owner, MultipartFile file) throws IOException {
+    public Photo uploadPhoto(User owner, MultipartFile file, String description, String rawHashtags) throws IOException {
 
         long sizeBytes = file.getSize();
 
@@ -44,6 +44,8 @@ public class PhotoServiceImpl implements PhotoService {
         photo.setOriginalFilename(file.getOriginalFilename());
         photo.setSizeBytes(sizeBytes);
         photo.setUploadDateTime(LocalDateTime.now());
+
+        photo.setDescription(description);
 
         return photoRepository.save(photo);
     }

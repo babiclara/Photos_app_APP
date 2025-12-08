@@ -98,10 +98,12 @@ public class PhotoController {
 
     @PostMapping("/upload")
     public String handleUpload(@RequestParam("file") MultipartFile file,
+                               @RequestParam(value = "description", required = false) String description,
+                               @RequestParam(value = "rawHashtags", required = false) String rawHashtags,
                                RedirectAttributes redirectAttributes) {
         try {
             User owner = getCurrentUser();
-            photoService.uploadPhoto(owner, file);
+            photoService.uploadPhoto(owner, file, description, rawHashtags);
             redirectAttributes.addFlashAttribute("success", "Photo uploaded successfully.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
