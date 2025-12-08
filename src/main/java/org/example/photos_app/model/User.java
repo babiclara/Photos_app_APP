@@ -49,10 +49,10 @@ public class User {
 
     private LocalDateTime lastPackageChangeAt;
 
-//
-//    @ManyToOne
-//    @JoinColumn(name = "requested_subscription_package_id")
-//    private SubscriptionPackage requestedSubscriptionPackage;
-//
-//    private LocalDateTime requestedPackageEffectiveDate;
+
+    @ManyToOne
+    @JoinColumn(name = "requested_subscription_package_id")
+    private SubscriptionPackage requestedSubscriptionPackage;
+
+    private LocalDateTime requestedPackageEffectiveDate;
 }

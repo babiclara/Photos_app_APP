@@ -21,8 +21,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByAuthProviderAndProviderUserId(AuthProvider authProvider, String providerUserId);
 
-//
-//    @Query("SELECT u FROM User u WHERE u.requestedSubscriptionPackage IS NOT NULL AND u.requestedPackageEffectiveDate <= :now")
-//    List<User> findReadyForPackageActivation(LocalDateTime now);
+
+    @Query("SELECT u FROM User u WHERE u.requestedSubscriptionPackage IS NOT NULL AND u.requestedPackageEffectiveDate <= :now")
+    List<User> findReadyForPackageActivation(LocalDateTime now);
 
 }

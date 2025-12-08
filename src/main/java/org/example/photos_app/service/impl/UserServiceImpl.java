@@ -29,6 +29,9 @@ import java.util.Optional;
 //STRATEGY - usage limits per package (each limitstrategy has different rules and we are plugging all of them
 //in the code instead of writing if statements
 
+//ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
+//TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
+
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -39,8 +42,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private final PasswordEncoder passwordEncoder;
     private final SubscriptionPackageService subscriptionPackageService;
 
-    //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
-    //TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
+
 
     @Override
     @Transactional(readOnly = true)
@@ -91,7 +93,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
         user.setUploadsToday(0);
         user.setCurrentStorageUsedMb(0L);
-        user.setLastPackageChangeAt(LocalDateTime.now());
+//        user.setLastPackageChangeAt(LocalDateTime.now());
 
         User saved = userRepository.save(user);
 
@@ -115,11 +117,11 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         if (user == null || newPackage == null) {
             throw new IllegalArgumentException("User and new package must not be null.");
         }
-//
-//        if (newPackage.equals(user.getSubscriptionPackage())
-//                || newPackage.equals(user.getRequestedSubscriptionPackage())) {
-//            throw new IllegalStateException("You are already on this package or it is already requested.");
-//        }
+
+        if (newPackage.equals(user.getSubscriptionPackage())
+                || newPackage.equals(user.getRequestedSubscriptionPackage())) {
+            throw new IllegalStateException("You are already on this package or it is already requested.");
+        }
 
         if (user.getLastPackageChangeAt() != null &&
                 user.getLastPackageChangeAt().toLocalDate().isEqual(LocalDate.now())) {
@@ -130,8 +132,8 @@ public class UserServiceImpl implements UserService, UserDetailsService {
                 .plusDays(1)
                 .atStartOfDay();
 
-//        user.setRequestedSubscriptionPackage(newPackage);
-//        user.setRequestedPackageEffectiveDate(effectiveFrom);
+        user.setRequestedSubscriptionPackage(newPackage);
+        user.setRequestedPackageEffectiveDate(effectiveFrom);
         user.setLastPackageChangeAt(LocalDateTime.now());
 
         userRepository.save(user);
@@ -215,4 +217,29 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private long bytesToMb(long bytes) {
         return bytes / (1024 * 1024);
     }
+
+    @Override
+    public void applyScheduledPackageChanges() {
+        LocalDateTime now = LocalDateTime.now();
+
+        List<User> usersToUpdate = userRepository.findReadyForPackageActivation(now);
+
+        for (User user : usersToUpdate) {
+            SubscriptionPackage newPack = user.getRequestedSubscriptionPackage();
+
+            user.setSubscriptionPackage(newPack);
+            user.setRequestedSubscriptionPackage(null);
+            user.setRequestedPackageEffectiveDate(null);
+
+            userRepository.save(user);
+
+            userActionLogService.log(
+                    user,
+                    UserActionType.CHANGE_PACKAGE,
+                    "Scheduled package change applied to " + newPack.getName(),
+                    null
+            );
+        }
+    }
+
 }

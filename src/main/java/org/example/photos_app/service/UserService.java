@@ -20,4 +20,7 @@ public interface UserService {
     void updateUserUsageOnUpload(User user, long photoSizeBytes);
 
     User handleOAuthLogin(String registrationId, String email, String displayName, String providerUserId);
+
+    void applyScheduledPackageChanges();
+
 }

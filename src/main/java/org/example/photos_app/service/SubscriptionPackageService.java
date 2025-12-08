@@ -13,6 +13,6 @@ public interface SubscriptionPackageService {
 
     SubscriptionPackage save(SubscriptionPackage pack);
 
-//    Optional<SubscriptionPackage> findById(Long id);
+    Optional<SubscriptionPackage> findById(Long id);
 
 }
