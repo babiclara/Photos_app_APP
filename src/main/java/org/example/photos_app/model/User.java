@@ -43,7 +43,7 @@ public class User {
     @JoinColumn(name = "subscription_package_id")
     private SubscriptionPackage subscriptionPackage;
 
-    private Long currentStorageUsedMb;
+    private double currentStorageUsedMb;
     private Integer uploadsToday;
     private LocalDateTime lastUploadAt;
 

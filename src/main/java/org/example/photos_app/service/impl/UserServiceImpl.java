@@ -113,10 +113,6 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
     @Override
     public void changeUserPackage(User user, SubscriptionPackage newPackage) {
-        if (user == null || newPackage == null) {
-            throw new IllegalArgumentException("User and new package must not be null.");
-        }
-
         if (newPackage.equals(user.getSubscriptionPackage())
                 || newPackage.equals(user.getRequestedSubscriptionPackage())) {
             throw new IllegalStateException("You are already on this package or it is already requested.");
@@ -147,15 +143,8 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void updateUserUsageOnUpload(User user, long photoSizeBytes) {
-        if (user == null) {
-            throw new IllegalArgumentException("User must not be null.");
-        }
-
+    public void updateUserUsageOnUpload(User user, double photoSizeBytes) {
         SubscriptionPackage pack = user.getSubscriptionPackage();
-        if (pack == null) {
-            throw new IllegalStateException("User has no subscription package.");
-        }
 
         UsageLimitStrategy strategy = UsageLimitStrategyFactory.forPackage(pack);
 
@@ -213,7 +202,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         return saved;
     }
 
-    private long bytesToMb(long bytes) {
+    private double bytesToMb(double bytes) {
         return bytes / (1024 * 1024);
     }
 

@@ -17,7 +17,7 @@ public interface UserService {
 
     void changeUserPackage(User user, SubscriptionPackage newPackage);
 
-    void updateUserUsageOnUpload(User user, long photoSizeBytes);
+    void updateUserUsageOnUpload(User user, double photoSizeBytes);
 
     User handleOAuthLogin(String registrationId, String email, String displayName, String providerUserId);
 

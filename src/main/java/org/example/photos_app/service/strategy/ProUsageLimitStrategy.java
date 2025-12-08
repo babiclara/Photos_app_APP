@@ -12,7 +12,7 @@ public class ProUsageLimitStrategy implements UsageLimitStrategy {
     private static final int STORAGE_MULTIPLIER = 2;
 
     @Override
-    public void validateAndUpdateUsage(User user, long photoSizeBytes) {
+    public void validateAndUpdateUsage(User user, double photoSizeBytes) {
         SubscriptionPackage pack = user.getSubscriptionPackage();
         if (pack == null) {
             throw new IllegalStateException("User has no subscription package.");
@@ -23,13 +23,13 @@ public class ProUsageLimitStrategy implements UsageLimitStrategy {
             user.setUploadsToday(0);
         }
 
-        long photoSizeMb = bytesToMb(photoSizeBytes);
+        double photoSizeMb = bytesToMb(photoSizeBytes);
 
         int uploadsToday = user.getUploadsToday() != null ? user.getUploadsToday() : 0;
-        long currentStorageMb = user.getCurrentStorageUsedMb() != null ? user.getCurrentStorageUsedMb() : 0L;
+        double currentStorageMb = user.getCurrentStorageUsedMb() != 0.00 ? user.getCurrentStorageUsedMb() : 0.00;
 
         int newUploadsToday = uploadsToday + 1;
-        long newStorageMb = currentStorageMb + photoSizeMb;
+        double newStorageMb = currentStorageMb + photoSizeMb;
 
         if (pack.getMaxPhotoSizeMb() != null && photoSizeMb > pack.getMaxPhotoSizeMb()) {
             throw new IllegalStateException("Photo is larger than allowed for your PRO package.");
@@ -56,7 +56,7 @@ public class ProUsageLimitStrategy implements UsageLimitStrategy {
         user.setLastUploadAt(LocalDateTime.now());
     }
 
-    private long bytesToMb(long bytes) {
-        return bytes / (1024L * 1024L);
+    private double bytesToMb(double bytes) {
+        return bytes / (1024.0 * 1024.0);
     }
 }

@@ -4,5 +4,5 @@ import org.example.photos_app.model.User;
 
 public interface UsageLimitStrategy {
 
-    void validateAndUpdateUsage(User user, long photoSizeBytes);
+    void validateAndUpdateUsage(User user, double photoSizeBytes);
 }

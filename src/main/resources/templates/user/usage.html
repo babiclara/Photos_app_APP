@@ -68,18 +68,19 @@
                         <div class="d-flex justify-content-between">
                             <span class="fw-semibold">Storage Used</span>
                             <span class="small">
-                                <span th:text="${currentUser.currentStorageUsedMb}">0</span> MB /
-                                <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</span> MB
-                            </span>
+                            <span th:text="${currentUser.currentStorageUsedMb}">0</span> MB /
+                            <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</span> MB
+                        </span>
                         </div>
 
                         <div class="progress mt-1" style="height: 8px;">
                             <div class="progress-bar bg-secondary"
                                  role="progressbar"
-                                 th:style="'width:' + (${currentUser.currentStorageUsedMb} * 100 / ${currentUser.subscriptionPackage.maxTotalStorageMb}) + '%'">
+                                 th:style="'width:' + (${currentUser.currentStorageUsedMb} * 100.0 / ${currentUser.subscriptionPackage.maxTotalStorageMb}) + '%'">
                             </div>
                         </div>
                     </div>
+
 
                     <dl class="row small mt-4 mb-0">
                         <dt class="col-7 text-muted">Max daily uploads</dt>
