@@ -33,7 +33,7 @@ public class PackageController {
         model.addAttribute("currentUser", currentUser);
         model.addAttribute("packages", packages);
 
-        return "user/change-package"; // templates/user/change-package.html
+        return "user/change-package";
     }
 
     @PostMapping("/packages/change")
@@ -60,4 +60,14 @@ public class PackageController {
 
         return "user/change-package";
     }
+
+    @GetMapping("/user/usage")
+    public String showUsage(@AuthenticationPrincipal UserDetails principal, Model model) {
+        User currentUser = userService.findByEmail(principal.getUsername())
+                .orElseThrow(() -> new IllegalStateException("User not found"));
+
+        model.addAttribute("currentUser", currentUser);
+        return "user/usage";
+    }
+
 }

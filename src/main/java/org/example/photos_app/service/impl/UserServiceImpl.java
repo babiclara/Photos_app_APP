@@ -43,7 +43,6 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private final SubscriptionPackageService subscriptionPackageService;
 
 
-
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {

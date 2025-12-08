@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Usage Overview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+
+<div th:replace="fragments/navbar :: mainNavbar"></div>
+
+<main class="container py-4">
+
+    <div class="mb-4">
+        <h1 class="h3 mb-1">Usage Overview</h1>
+        <p class="text-muted">Track your daily uploads and total storage consumption.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-8">
+            <div class="card shadow-sm app-card">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h2 class="h5 mb-1">Your Current Usage</h2>
+                            <p class="text-muted small">Based on your subscription package.</p>
+                        </div>
+
+                        <span class="badge bg-dark package-badge"
+                              th:text="${currentUser.subscriptionPackage.name}">
+                            FREE
+                        </span>
+                    </div>
+
+                    <div th:if="${currentUser.requestedSubscriptionPackage != null}"
+                         class="alert alert-warning small">
+                        <strong>Package change requested:</strong>
+                        <span th:text="${currentUser.requestedSubscriptionPackage.name}"></span><br>
+
+                        <strong>Becomes active:</strong>
+                        <span th:text="${#temporals.format(currentUser.requestedPackageEffectiveDate, 'dd.MM.yyyy HH:mm')}">
+                            Tomorrow
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Daily Uploads</span>
+                            <span class="small">
+                                <span th:text="${currentUser.uploadsToday}">0</span> /
+                                <span th:text="${currentUser.subscriptionPackage.maxDailyUploads}">0</span>
+                            </span>
+                        </div>
+
+                        <div class="progress mt-1" style="height: 8px;">
+                            <div class="progress-bar bg-dark"
+                                 role="progressbar"
+                                 th:style="'width:' + (${currentUser.uploadsToday} * 100 / ${currentUser.subscriptionPackage.maxDailyUploads}) + '%'">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Storage Used</span>
+                            <span class="small">
+                                <span th:text="${currentUser.currentStorageUsedMb}">0</span> MB /
+                                <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</span> MB
+                            </span>
+                        </div>
+
+                        <div class="progress mt-1" style="height: 8px;">
+                            <div class="progress-bar bg-secondary"
+                                 role="progressbar"
+                                 th:style="'width:' + (${currentUser.currentStorageUsedMb} * 100 / ${currentUser.subscriptionPackage.maxTotalStorageMb}) + '%'">
+                            </div>
+                        </div>
+                    </div>
+
+                    <dl class="row small mt-4 mb-0">
+                        <dt class="col-7 text-muted">Max daily uploads</dt>
+                        <dd class="col-5 text-end fw-semibold"
+                            th:text="${currentUser.subscriptionPackage.maxDailyUploads}">0</dd>
+
+                        <dt class="col-7 text-muted">Max file size (MB)</dt>
+                        <dd class="col-5 text-end fw-semibold"
+                            th:text="${currentUser.subscriptionPackage.maxPhotoSizeMb}">0</dd>
+
+                        <dt class="col-7 text-muted">Total storage limit (MB)</dt>
+                        <dd class="col-5 text-end fw-semibold"
+                            th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</dd>
+                    </dl>
+
+                    <div class="mt-4">
+                        <a th:href="@{/packages/change}" class="btn btn-outline-dark btn-sm">
+                            Change Package
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions
+        <div class="col-md-4">
+            <div class="card shadow-sm app-card">
+                <div class="card-body d-flex flex-column">
+
+                    <h2 class="h5 mb-3">Quick Actions</h2>
+
+                    <div class="d-flex flex-column gap-2 mb-4">
+                        <a th:href="@{/photos/upload}" class="btn btn-dark app-btn">Upload a Photo</a>
+                        <a th:href="@{/photos/my}" class="btn btn-outline-secondary app-btn">View My Photos</a>
+                        <a th:href="@{/photos/latest}" class="btn btn-outline-secondary app-btn">Browse Latest</a>
+                        <a th:href="@{/user/home}" class="btn btn-link p-0">Back to User Home</a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        -->
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

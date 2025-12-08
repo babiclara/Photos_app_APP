@@ -19,4 +19,5 @@ public class UserHomeController {
     public String home() {
         return "user/home";
     }
+
 }
