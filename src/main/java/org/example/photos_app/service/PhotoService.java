@@ -11,7 +11,12 @@ import java.time.LocalDateTime;
 
 public interface PhotoService {
 
-    Photo uploadPhoto(User owner, MultipartFile file, String description, String rawHashtags) throws IOException;
+    Photo uploadPhoto(User owner,
+                      MultipartFile file,
+                      String description,
+                      String rawHashtags,
+                      String format,
+                      String resizeOption) throws IOException;
 
     Photo save(Photo photo);
 

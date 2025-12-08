@@ -6,5 +6,6 @@ import java.io.IOException;
 
 public interface StorageService {
 
-    String saveFile(MultipartFile file) throws IOException;
+    String saveFile(MultipartFile file, String format, String resizeOption) throws IOException;
+
 }

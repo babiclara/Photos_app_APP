@@ -16,7 +16,10 @@
     <div class="mb-4">
         <h1 class="h3 mb-1">
             User Home –
-            <span class="fw-bold" th:text="${currentUser.displayName}">User</span>
+            <span th:text="(${currentUser != null}) ? ${currentUser.displayName} : 'User'">
+    User name
+</span>
+
         </h1>
         <p class="text-muted">Your dashboard with quick access to the main features.</p>
     </div>

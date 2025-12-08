@@ -5,28 +5,26 @@ import org.example.photos_app.model.SubscriptionPackage;
 import org.example.photos_app.model.User;
 import org.example.photos_app.service.SubscriptionPackageService;
 import org.example.photos_app.service.UserService;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
+@RequestMapping("/user")
 public class PackageController {
 
     private final UserService userService;
     private final SubscriptionPackageService subscriptionPackageService;
 
     @GetMapping("/packages/change")
-    public String showChangePackagePage(@AuthenticationPrincipal UserDetails principal, Model model) {
-
-        User currentUser = userService.findByEmail(principal.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
+    public String showChangePackagePage(@ModelAttribute("currentUser") User currentUser,
+                                        Model model) {
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
 
         List<SubscriptionPackage> packages = subscriptionPackageService.findAll();
 
@@ -37,12 +35,13 @@ public class PackageController {
     }
 
     @PostMapping("/packages/change")
-    public String submitChangePackage(@AuthenticationPrincipal UserDetails principal,
+    public String submitChangePackage(@ModelAttribute("currentUser") User currentUser,
                                       @RequestParam("selectedPackageId") Long selectedPackageId,
                                       Model model) {
 
-        User currentUser = userService.findByEmail(principal.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
 
         SubscriptionPackage newPackage = subscriptionPackageService.findById(selectedPackageId)
                 .orElseThrow(() -> new IllegalStateException("Package not found"));
@@ -61,12 +60,17 @@ public class PackageController {
         return "user/change-package";
     }
 
-    @GetMapping("/user/usage")
-    public String showUsage(@AuthenticationPrincipal UserDetails principal, Model model) {
-        User currentUser = userService.findByEmail(principal.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
+    @GetMapping("/usage")
+    public String showUsage(@ModelAttribute("currentUser") User currentUser,
+                            Model model) {
+
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
 
         model.addAttribute("currentUser", currentUser);
+        model.addAttribute("subscriptionPackage", currentUser.getSubscriptionPackage());
+
         return "user/usage";
     }
 

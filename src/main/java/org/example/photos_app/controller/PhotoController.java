@@ -99,17 +99,20 @@ public class PhotoController {
     @PostMapping("/upload")
     public String handleUpload(@RequestParam("file") MultipartFile file,
                                @RequestParam(value = "description", required = false) String description,
-                               @RequestParam(value = "rawHashtags", required = false) String rawHashtags,
+                               @RequestParam(value = "hashtags", required = false) String rawHashtags,
+                               @RequestParam(value = "format", defaultValue = "ORIGINAL") String format,
+                               @RequestParam(value = "resizeOption", defaultValue = "ORIGINAL") String resizeOption,
                                RedirectAttributes redirectAttributes) {
         try {
             User owner = getCurrentUser();
-            photoService.uploadPhoto(owner, file, description, rawHashtags);
+            photoService.uploadPhoto(owner, file, description, rawHashtags, format, resizeOption);
             redirectAttributes.addFlashAttribute("success", "Photo uploaded successfully.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/photos/my";
     }
+
 
     @GetMapping("/my")
     public String myPhotos(@PageableDefault(size = 12) Pageable pageable,

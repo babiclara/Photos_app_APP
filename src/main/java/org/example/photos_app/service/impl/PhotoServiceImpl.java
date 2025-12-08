@@ -28,28 +28,30 @@ public class PhotoServiceImpl implements PhotoService {
     // and storing it in the database—behind one simple method call.)
 
     @Override
-    public Photo uploadPhoto(User owner, MultipartFile file, String description, String rawHashtags) throws IOException {
+    public Photo uploadPhoto(User owner,
+                             MultipartFile file,
+                             String description,
+                             String rawHashtags,
+                             String format,
+                             String resizeOption) throws IOException {
 
         long sizeBytes = file.getSize();
 
         userService.updateUserUsageOnUpload(owner, sizeBytes);
 
-        String storedFilename = storageService.saveFile(file);
+        String storedFilename = storageService.saveFile(file, format, resizeOption);
 
         Photo photo = new Photo();
         photo.setOwner(owner);
-
         photo.setOriginalFilePath(storedFilename);
         photo.setFilename(storedFilename);
         photo.setOriginalFilename(file.getOriginalFilename());
         photo.setSizeBytes(sizeBytes);
         photo.setUploadDateTime(LocalDateTime.now());
-
         photo.setDescription(description);
 
         return photoRepository.save(photo);
     }
-
 
     @Override
     public Photo save(Photo photo) {

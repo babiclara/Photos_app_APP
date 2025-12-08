@@ -21,7 +21,6 @@ public class CurrentUserExtractor {
 
     private final UserService userService;
 
-
     @ModelAttribute("currentUser")
     public User extractCurrentUser(Authentication authentication) {
 
@@ -29,33 +28,55 @@ public class CurrentUserExtractor {
             return null;
         }
 
-        String email = null;
-
         if (authentication.getPrincipal() instanceof UserDetails userDetails) {
-            email = userDetails.getUsername();
-        } else if (authentication instanceof OAuth2AuthenticationToken oauth) {
-            OAuth2User oAuth2User = oauth.getPrincipal();
-            String provider = oauth.getAuthorizedClientRegistrationId();
-
-            email = switch (provider) {
-                case "google" -> {
-                    assert oAuth2User != null;
-                    yield oAuth2User.getAttribute("email");
-                }
-                case "github" -> {
-                    assert oAuth2User != null;
-                    String ghEmail = oAuth2User.getAttribute("email");
-                    if (ghEmail != null) yield ghEmail;
-                    String login = oAuth2User.getAttribute("login");
-                    yield login + "@github.local";
-                }
-                default -> null;
-            };
+            String email = userDetails.getUsername();
+            return userService.findByEmail(email).orElse(null);
         }
 
-        return email == null
-                ? null
-                : userService.findByEmail(email).orElse(null);
+        if (authentication instanceof OAuth2AuthenticationToken oauth) {
+            OAuth2User oAuth2User = oauth.getPrincipal();
+            if (oAuth2User == null) {
+                return null;
+            }
+
+            String registrationId = oauth.getAuthorizedClientRegistrationId();
+            String email;
+            String displayName;
+
+            switch (registrationId) {
+                case "google" -> {
+                    email = oAuth2User.getAttribute("email");
+                    displayName = oAuth2User.getAttribute("name");
+                }
+                case "github" -> {
+                    String ghEmail = oAuth2User.getAttribute("email");
+                    String login = oAuth2User.getAttribute("login");
+
+                    email = (ghEmail != null) ? ghEmail : login + "@github.local";
+                    displayName = oAuth2User.getAttribute("name");
+                    if (displayName == null) {
+                        displayName = login;
+                    }
+                }
+                default -> {
+                    return null;
+                }
+            }
+
+            if (email == null) {
+                return null;
+            }
+
+            String providerUserId = oAuth2User.getName();
+            return userService.handleOAuthLogin(
+                    registrationId,
+                    email,
+                    displayName,
+                    providerUserId
+            );
+        }
+
+        return null;
     }
 
 }

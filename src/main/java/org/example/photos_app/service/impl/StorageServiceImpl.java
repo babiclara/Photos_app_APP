@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,23 +33,61 @@ public class StorageServiceImpl implements StorageService {
     }
 
     @Override
-    public String saveFile(MultipartFile file) throws IOException {
-        if (file.isEmpty()) {
-            throw new IllegalArgumentException("Cannot store empty file");
+    public String saveFile(MultipartFile file, String format, String resizeOption) throws IOException {
+
+        BufferedImage image = ImageIO.read(file.getInputStream());
+        if (image == null) {
+            throw new IllegalArgumentException("Uploaded file is not a valid image.");
         }
 
-        String originalName = StringUtils.cleanPath(
-                file.getOriginalFilename() != null ? file.getOriginalFilename() : "file"
-        );
+        String targetFormat;
+        if ("JPG".equalsIgnoreCase(format)) {
+            targetFormat = "jpg";
+        } else if ("PNG".equalsIgnoreCase(format)) {
+            targetFormat = "png";
+        } else if ("BMP".equalsIgnoreCase(format)) {
+            targetFormat = "bmp";
+        }
+        else {
+                String originalName = file.getOriginalFilename();
+                targetFormat = originalName.substring(originalName.lastIndexOf('.') + 1).toLowerCase();
+            }
 
-        String storedName = UUID.randomUUID() + "_" + originalName;
+        BufferedImage processed = image;
+        if ("MEDIUM".equalsIgnoreCase(resizeOption)) {
+            processed = resizeKeepingAspect(image, 1280);
+        } else if ("SMALL".equalsIgnoreCase(resizeOption)) {
+            processed = resizeKeepingAspect(image, 800);
+        }
 
-        Path target = uploadDir.resolve(storedName).normalize();
+        String baseName = UUID.randomUUID().toString();
+        String storedFilename = baseName + "." + targetFormat;
 
-        Files.copy(file.getInputStream(), target, StandardCopyOption.REPLACE_EXISTING);
+        Path destination = uploadDir.resolve(storedFilename);
 
-        log.info("Saved file {} as {}", originalName, storedName);
+        ImageIO.write(processed, targetFormat, destination.toFile());
 
-        return storedName;
+        return storedFilename;
+    }
+
+    private BufferedImage resizeKeepingAspect(BufferedImage original, int targetMaxWidth) {
+        int width = original.getWidth();
+        int height = original.getHeight();
+
+        if (width <= targetMaxWidth) {
+            return original;
+        }
+
+        double scale = (double) targetMaxWidth / width;
+        int newWidth = targetMaxWidth;
+        int newHeight = (int) (height * scale);
+
+        BufferedImage resized = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = resized.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(original, 0, 0, newWidth, newHeight, null);
+        g2.dispose();
+
+        return resized;
     }
 }
