@@ -45,25 +45,26 @@
                                    placeholder="#dog #sunset or dog, sunset"/>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Save as format</label>
-                            <select name="format" class="form-select">
-                                <option value="ORIGINAL">Keep original format</option>
-                                <option value="JPG">JPG</option>
-                                <option value="PNG">PNG</option>
-                                <option value="BMP">BMP</option>
-                            </select>
-                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <label class="form-label">Save as format</label>
+                                <select name="format" class="form-select">
+                                    <option value="ORIGINAL">Keep original format</option>
+                                    <option value="JPG">JPG</option>
+                                    <option value="PNG">PNG</option>
+                                    <option value="BMP">BMP</option>
+                                </select>
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Resize</label>
-                            <select name="resizeOption" class="form-select">
-                                <option value="ORIGINAL">Keep original size</option>
-                                <option value="MEDIUM">Max width 1280px</option>
-                                <option value="SMALL">Max width 800px</option>
-                            </select>
+                            <div class="col-md-6">
+                                <label class="form-label">Resize</label>
+                                <select name="resizeOption" class="form-select">
+                                    <option value="ORIGINAL">Keep original size</option>
+                                    <option value="MEDIUM">Max width 1280px</option>
+                                    <option value="SMALL">Max width 800px</option>
+                                </select>
+                            </div>
                         </div>
-
 
                         <div class="d-flex justify-content-between align-items-center">
                             <a th:href="@{/photos/my}" class="btn btn-outline-secondary btn-sm">

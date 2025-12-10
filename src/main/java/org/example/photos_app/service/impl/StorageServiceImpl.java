@@ -2,10 +2,9 @@ package org.example.photos_app.service.impl;
 
 import lombok.extern.slf4j.Slf4j;
 import org.example.photos_app.service.StorageService;
+import org.example.photos_app.util.ImageUtils;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -13,7 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.UUID;
 
 @Service
@@ -35,59 +33,33 @@ public class StorageServiceImpl implements StorageService {
     @Override
     public String saveFile(MultipartFile file, String format, String resizeOption) throws IOException {
 
-        BufferedImage image = ImageIO.read(file.getInputStream());
-        if (image == null) {
-            throw new IllegalArgumentException("Uploaded file is not a valid image.");
+        BufferedImage original = ImageIO.read(file.getInputStream());
+        if (original == null) throw new IllegalArgumentException("Invalid image");
+
+        String targetFormat = ImageUtils.resolveFormat(file, format);
+        BufferedImage processed = ImageUtils.resizeImage(original, resizeOption);
+
+        if (!"png".equalsIgnoreCase(targetFormat) && processed.getColorModel().hasAlpha()) {
+            BufferedImage rgbImage = new BufferedImage(
+                    processed.getWidth(),
+                    processed.getHeight(),
+                    BufferedImage.TYPE_INT_RGB
+            );
+            Graphics2D g = rgbImage.createGraphics();
+            g.setColor(Color.WHITE);
+            g.fillRect(0, 0, rgbImage.getWidth(), rgbImage.getHeight());
+            g.drawImage(processed, 0, 0, null);
+            g.dispose();
+            processed = rgbImage;
         }
 
-        String targetFormat;
-        if ("JPG".equalsIgnoreCase(format)) {
-            targetFormat = "jpg";
-        } else if ("PNG".equalsIgnoreCase(format)) {
-            targetFormat = "png";
-        } else if ("BMP".equalsIgnoreCase(format)) {
-            targetFormat = "bmp";
-        }
-        else {
-                String originalName = file.getOriginalFilename();
-                targetFormat = originalName.substring(originalName.lastIndexOf('.') + 1).toLowerCase();
-            }
+        String filename = UUID.randomUUID() + "." + targetFormat;
+        Path path = uploadDir.resolve(filename);
 
-        BufferedImage processed = image;
-        if ("MEDIUM".equalsIgnoreCase(resizeOption)) {
-            processed = resizeKeepingAspect(image, 1280);
-        } else if ("SMALL".equalsIgnoreCase(resizeOption)) {
-            processed = resizeKeepingAspect(image, 800);
-        }
+        ImageIO.write(processed, targetFormat, path.toFile());
 
-        String baseName = UUID.randomUUID().toString();
-        String storedFilename = baseName + "." + targetFormat;
+        log.info("Saved image as {} with resizeOption={} to {}", targetFormat, resizeOption, path);
 
-        Path destination = uploadDir.resolve(storedFilename);
-
-        ImageIO.write(processed, targetFormat, destination.toFile());
-
-        return storedFilename;
-    }
-
-    private BufferedImage resizeKeepingAspect(BufferedImage original, int targetMaxWidth) {
-        int width = original.getWidth();
-        int height = original.getHeight();
-
-        if (width <= targetMaxWidth) {
-            return original;
-        }
-
-        double scale = (double) targetMaxWidth / width;
-        int newWidth = targetMaxWidth;
-        int newHeight = (int) (height * scale);
-
-        BufferedImage resized = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g2 = resized.createGraphics();
-        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-        g2.drawImage(original, 0, 0, newWidth, newHeight, null);
-        g2.dispose();
-
-        return resized;
+        return filename;
     }
 }
