@@ -6,10 +6,12 @@ import org.example.photos_app.service.PhotoService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequiredArgsConstructor
@@ -34,14 +36,25 @@ public class HomeController {
     }
 
     @GetMapping("/photos/all")
-    public String allPhotos(@PageableDefault(size = 24) Pageable pageable,
+    public String allPhotos(@RequestParam(name = "showAll", defaultValue = "false") boolean showAll,
+                            @RequestParam(defaultValue = "0") int page,
+                            @RequestParam(defaultValue = "24") int size,
                             Model model) {
 
-        Page<Photo> page = photoService.getLatestPhotos(pageable);
+        Page<Photo> photoPage;
 
-        model.addAttribute("photos", page.getContent());
-        model.addAttribute("page", page);
-        model.addAttribute("isSearch", false);
+        if (showAll) {
+            Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
+            photoPage = photoService.getLatestPhotos(pageable);
+        } else {
+            Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
+            photoPage = photoService.getLatestPhotos(pageable);
+        }
+
+        model.addAttribute("photos", photoPage.getContent());
+        model.addAttribute("page", photoPage);
+        model.addAttribute("showAll", showAll);
+        model.addAttribute("isSearch", false); // not in search mode
 
         return "photos/latest";
     }

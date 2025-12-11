@@ -35,3 +35,29 @@ body {
     background-color: #f8f9fa;
     padding: 5px;
 }
+.form-check-input:checked {
+    background-color: #7ecf8f !important;
+    border-color: #7ecf8f !important;
+}
+
+/* Hover state when hovering over the toggle */
+.form-check-input:hover {
+    border-color: #6bbd7d !important;
+    background-color: #6bbd7d33; /* a very soft translucent green */
+}
+
+/* Active / pressed state (when clicking the switch) */
+.form-check-input:active {
+    background-color: #6bbd7d !important;
+    border-color: #6bbd7d !important;
+}
+
+/* Focus ring (when clicking or tabbing) */
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.20rem rgba(110, 200, 130, 0.45) !important;
+    border-color: #6ec983 !important;
+}
+
+.form-check-input {
+    cursor: pointer;
+}

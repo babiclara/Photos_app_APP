@@ -140,13 +140,14 @@ public class PhotoController {
                                @RequestParam(required = false) String to,
                                @RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "24") int size,
+                               @RequestParam(name = "showAll", defaultValue = "false") boolean showAll,
                                Model model) {
 
         LocalDateTime fromDt = parseDateTime(from);
         LocalDateTime toDt = parseDateTime(to);
 
         if (!PhotoSearchHelper.hasAnyFilter(hashtag, author, minSize, maxSize, fromDt, toDt)) {
-            return "redirect:/photos/all";
+            return "redirect:/photos/all?showAll=" + showAll;
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
@@ -163,6 +164,7 @@ public class PhotoController {
         model.addAttribute("photos", filtered);
         model.addAttribute("page", basePage);
         model.addAttribute("isSearch", true);
+        model.addAttribute("showAll", showAll);
 
         model.addAttribute("hashtag", hashtag);
         model.addAttribute("author", author);
@@ -173,6 +175,7 @@ public class PhotoController {
 
         return "photos/latest";
     }
+
 
     private LocalDateTime parseDateTime(String value) {
         if (value == null || value.isBlank()) {
