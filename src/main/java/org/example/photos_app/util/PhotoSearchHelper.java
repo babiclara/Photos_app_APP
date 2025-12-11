@@ -1,8 +1,11 @@
 package org.example.photos_app.util;
 
+import org.example.photos_app.model.Hashtag;
 import org.example.photos_app.model.Photo;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -15,63 +18,81 @@ public final class PhotoSearchHelper {
                                        String author,
                                        Long minSize,
                                        Long maxSize,
-                                       Object from,
-                                       Object to) {
-        return hasText(hashtag)
-                || hasText(author)
+                                       LocalDateTime from,
+                                       LocalDateTime to) {
+
+        return (hashtag != null && !hashtag.isBlank())
+                || (author != null && !author.isBlank())
                 || minSize != null
                 || maxSize != null
                 || from != null
                 || to != null;
     }
 
-    public static List<Photo> applyTextFilters(List<Photo> photos,
+    public static List<Photo> applyTextFilters(List<Photo> candidates,
                                                String hashtag,
                                                String author) {
 
-        return photos.stream()
-                .filter(photo -> matchesHashtag(photo, hashtag))
-                .filter(photo -> matchesAuthor(photo, author))
+        String normalizedHashtag = normalizeHashtag(hashtag);
+        String normalizedAuthor = normalize(author);
+
+        return candidates.stream()
+                .filter(photo -> matchesHashtag(photo, normalizedHashtag))
+                .filter(photo -> matchesAuthor(photo, normalizedAuthor))
                 .collect(Collectors.toList());
     }
 
-    private static boolean hasText(String value) {
-        return value != null && !value.trim().isEmpty();
-    }
-
-    private static boolean matchesHashtag(Photo photo, String hashtag) {
-        if (!hasText(hashtag)) {
+    private static boolean matchesHashtag(Photo photo, String normalizedHashtag) {
+        if (normalizedHashtag == null) {
             return true;
         }
 
-        String filter = hashtag.toLowerCase();
+        String description = normalize(photo.getDescription());
+        boolean inDescription = description != null && description.contains(normalizedHashtag);
 
-        String description = Objects.toString(photo.getDescription(), "").toLowerCase();
-
-        String hashtagsField = "";
-        try {
-            hashtagsField = Objects.toString(photo.getHashtags(), "").toLowerCase();
-        } catch (Exception ignored) {
+        boolean inHashtags = false;
+        if (photo.getHashtags() != null && !photo.getHashtags().isEmpty()) {
+            inHashtags = photo.getHashtags().stream()
+                    .map(Hashtag::getTag)
+                    .filter(Objects::nonNull)
+                    .map(PhotoSearchHelper::normalize)
+                    .anyMatch(tag -> tag != null && tag.contains(normalizedHashtag));
         }
 
-        return description.contains(filter) || hashtagsField.contains(filter);
+        return inDescription || inHashtags;
     }
 
-    private static boolean matchesAuthor(Photo photo, String author) {
-        if (!hasText(author)) {
+    private static boolean matchesAuthor(Photo photo, String normalizedAuthor) {
+        if (normalizedAuthor == null) {
             return true;
         }
 
-        String filter = author.toLowerCase();
-
-        String ownerName = "";
-        try {
-            if (photo.getOwner() != null && photo.getOwner().getDisplayName() != null) {
-                ownerName = photo.getOwner().getDisplayName().toLowerCase();
-            }
-        } catch (Exception ignored) {
+        if (photo.getOwner() == null) {
+            return false;
         }
 
-        return ownerName.contains(filter);
+        String displayName = normalize(photo.getOwner().getDisplayName());
+        String email = normalize(photo.getOwner().getEmail());
+
+        return (displayName != null && displayName.contains(normalizedAuthor))
+                || (email != null && email.contains(normalizedAuthor));
+    }
+
+    private static String normalizeHashtag(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.startsWith("#")) {
+            trimmed = trimmed.substring(1);
+        }
+        return normalize(trimmed);
+    }
+
+    private static String normalize(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.trim().toLowerCase(Locale.ROOT);
     }
 }

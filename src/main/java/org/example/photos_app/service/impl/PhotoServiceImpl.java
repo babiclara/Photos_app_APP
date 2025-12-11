@@ -1,8 +1,10 @@
 package org.example.photos_app.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.example.photos_app.model.Hashtag;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
+import org.example.photos_app.repository.HashtagRepository;
 import org.example.photos_app.repository.PhotoRepository;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.StorageService;
@@ -14,10 +16,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-
-//FACADE - One method that hides multiple complicated operations inside it.
-// (validating usage, saving the file, creating the Photo entity,
-// and storing it in the database—behind one simple method call.)
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +28,7 @@ public class PhotoServiceImpl implements PhotoService {
     private final PhotoRepository photoRepository;
     private final StorageService storageService;
     private final UserService userService;
-
+    private final HashtagRepository hashtagRepository;
 
     @Override
     public Photo uploadPhoto(User owner,
@@ -51,7 +53,33 @@ public class PhotoServiceImpl implements PhotoService {
         photo.setUploadDateTime(LocalDateTime.now());
         photo.setDescription(description);
 
+        photo.setHashtags(parseAndResolveHashtags(rawHashtags));
+
         return photoRepository.save(photo);
+    }
+
+    private Set<Hashtag> parseAndResolveHashtags(String rawHashtags) {
+        if (rawHashtags == null || rawHashtags.isBlank()) {
+            return Collections.emptySet();
+        }
+
+        return Arrays.stream(rawHashtags.split("[,\\s]+"))
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .map(tag -> tag.startsWith("#") ? tag.substring(1) : tag)
+                .map(String::toLowerCase)
+                .distinct()
+                .map(this::findOrCreateTag)
+                .collect(Collectors.toSet());
+    }
+
+    private Hashtag findOrCreateTag(String tagValue) {
+        return hashtagRepository.findByTag(tagValue)
+                .orElseGet(() -> {
+                    Hashtag h = new Hashtag();
+                    h.setTag(tagValue);
+                    return hashtagRepository.save(h);
+                });
     }
 
     @Override
