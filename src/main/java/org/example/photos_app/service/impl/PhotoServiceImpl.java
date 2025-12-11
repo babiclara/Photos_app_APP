@@ -76,11 +76,22 @@ public class PhotoServiceImpl implements PhotoService {
                               LocalDateTime to,
                               Pageable pageable) {
 
+        long safeMinSize = (minSizeBytes != null) ? minSizeBytes : 0L;
+        long safeMaxSize = (maxSizeBytes != null) ? maxSizeBytes : Long.MAX_VALUE;
+
+        LocalDateTime safeFrom = (from != null)
+                ? from
+                : LocalDateTime.of(1970, 1, 1, 0, 0);
+
+        LocalDateTime safeTo = (to != null)
+                ? to
+                : LocalDateTime.of(3000, 1, 1, 0, 0);
+
         return photoRepository.findBySizeBytesBetweenAndUploadDateTimeBetween(
-                minSizeBytes != null ? minSizeBytes : 0,
-                maxSizeBytes != null ? maxSizeBytes : Long.MAX_VALUE,
-                from != null ? from : LocalDateTime.MIN,
-                to != null ? to : LocalDateTime.now(),
+                safeMinSize,
+                safeMaxSize,
+                safeFrom,
+                safeTo,
                 pageable
         );
     }

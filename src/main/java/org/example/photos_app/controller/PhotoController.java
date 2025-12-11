@@ -5,9 +5,11 @@ import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.UserService;
+import org.example.photos_app.util.PhotoSearchHelper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,6 +25,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 //ADAPTER - converting authentification and OAuth2User to user
 //Adapt external representation (security principal) into internal domain object (User)
@@ -125,5 +130,56 @@ public class PhotoController {
         model.addAttribute("page", page);
         return "photos/my-photos";
     }
+
+    @GetMapping("/search")
+    public String searchPhotos(@RequestParam(required = false) String hashtag,
+                               @RequestParam(required = false) String author,
+                               @RequestParam(required = false) Long minSize,
+                               @RequestParam(required = false) Long maxSize,
+                               @RequestParam(required = false) String from,
+                               @RequestParam(required = false) String to,
+                               @RequestParam(defaultValue = "0") int page,
+                               @RequestParam(defaultValue = "24") int size,
+                               Model model) {
+
+        LocalDateTime fromDt = parseDateTime(from);
+        LocalDateTime toDt = parseDateTime(to);
+
+        if (!PhotoSearchHelper.hasAnyFilter(hashtag, author, minSize, maxSize, fromDt, toDt)) {
+            return "redirect:/photos/all";
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
+        Page<Photo> basePage = photoService.search(
+                minSize,
+                maxSize,
+                fromDt,
+                toDt,
+                pageable
+        );
+
+        List<Photo> filtered = PhotoSearchHelper.applyTextFilters(basePage.getContent(), hashtag, author);
+
+        model.addAttribute("photos", filtered);
+        model.addAttribute("page", basePage);
+        model.addAttribute("isSearch", true);
+
+        model.addAttribute("hashtag", hashtag);
+        model.addAttribute("author", author);
+        model.addAttribute("minSize", minSize);
+        model.addAttribute("maxSize", maxSize);
+        model.addAttribute("from", from);
+        model.addAttribute("to", to);
+
+        return "photos/latest";
+    }
+
+    private LocalDateTime parseDateTime(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        return LocalDateTime.parse(value);
+    }
+
 
 }
