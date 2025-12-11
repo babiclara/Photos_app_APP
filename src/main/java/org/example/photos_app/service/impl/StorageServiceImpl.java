@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-@Service
+@Service // SINGLETON (only one object used in whole project)
 @Slf4j
 public class StorageServiceImpl implements StorageService {
 

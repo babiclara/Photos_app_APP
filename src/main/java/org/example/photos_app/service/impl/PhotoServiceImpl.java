@@ -15,6 +15,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
+//FACADE - One method that hides multiple complicated operations inside it.
+// (validating usage, saving the file, creating the Photo entity,
+// and storing it in the database—behind one simple method call.)
+
 @Service
 @RequiredArgsConstructor
 public class PhotoServiceImpl implements PhotoService {
@@ -23,9 +27,6 @@ public class PhotoServiceImpl implements PhotoService {
     private final StorageService storageService;
     private final UserService userService;
 
-    //FACADE - One method that hides multiple complicated operations inside it.
-    // (validating usage, saving the file, creating the Photo entity,
-    // and storing it in the database—behind one simple method call.)
 
     @Override
     public Photo uploadPhoto(User owner,
