@@ -31,17 +31,31 @@
             <div class="col-6 col-md-4 col-lg-3"
                  th:each="photo : ${page.content}">
                 <div class="card photo-card shadow-sm app-card h-100">
+
                     <img th:src="@{'/uploads/' + ${photo.filename}}"
                          class="card-img-top photo-thumb-img"
                          alt="photo">
+
                     <div class="card-body p-2">
-                        <div class="small fw-semibold text-truncate"
-                             th:text="${photo.Filename}">
-                            filename.jpg
+
+                        <div class="small fw-semibold text-truncate mb-1"
+                             th:text="${photo.description}">
                         </div>
-                        <div class="text-muted small"
-                             th:text="${photo.sizeBytes + ' bytes'}">
-                            0 bytes
+
+                        <div class="text-muted small mb-1">
+                            <span th:text="${#temporals.format(photo.uploadDateTime, 'yyyy-MM-dd HH:mm')}"></span>
+                            <span> · </span>
+                            <span th:text="${photo.sizeBytes + ' bytes'}"></span>
+                        </div>
+
+                        <div class="small text-truncate">
+                            <span th:if="${#lists.isEmpty(photo.hashtags)}" class="text-muted">
+                                No hashtags
+                            </span>
+                            <span th:each="h : ${photo.hashtags}"
+                                  class="badge bg-light text-muted border me-1"
+                                  th:text="${'#' + h.tag}">
+                            </span>
                         </div>
                     </div>
                 </div>
