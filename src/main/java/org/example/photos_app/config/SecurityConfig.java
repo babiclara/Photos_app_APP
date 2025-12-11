@@ -20,8 +20,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/photos/latest", "/register", "/login",
-                                "/css/**", "/js/**", "/images/**")
+                        .requestMatchers("/", "/photos/upload","/photos/all", "/register", "/login",
+                                "/css/**", "/js/**", "/images/**", "/uploads/**")
                         .permitAll()
 
                         .requestMatchers("/admin/**").hasRole("ADMIN")

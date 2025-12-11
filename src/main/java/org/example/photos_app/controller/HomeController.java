@@ -32,4 +32,16 @@ public class HomeController {
         model.addAttribute("photos", latest.getContent());
         return "photos/latest";
     }
+
+    @GetMapping("/photos/all")
+    public String allPhotos(@PageableDefault(size = 24) Pageable pageable,
+                            Model model) {
+
+        Page<Photo> page = photoService.getLatestPhotos(pageable);
+
+        model.addAttribute("photos", page.getContent());
+        model.addAttribute("page", page);
+
+        return "photos/latest";
+    }
 }

@@ -6,6 +6,7 @@ import org.example.photos_app.model.User;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.UserService;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -124,4 +125,5 @@ public class PhotoController {
         model.addAttribute("page", page);
         return "photos/my-photos";
     }
+
 }

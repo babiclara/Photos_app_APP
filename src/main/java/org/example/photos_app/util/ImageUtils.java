@@ -1,9 +1,7 @@
 package org.example.photos_app.util;
 
-import javax.imageio.ImageIO;
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.IOException;
 import org.springframework.web.multipart.MultipartFile;
 
 public final class ImageUtils {
