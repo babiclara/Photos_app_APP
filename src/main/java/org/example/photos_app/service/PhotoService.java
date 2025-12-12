@@ -33,4 +33,10 @@ public interface PhotoService {
             LocalDateTime to,
             Pageable pageable
     );
+
+    void updatePhotoDetails(Long photoId,
+                            User currentUser,
+                            String description,
+                            String rawHashtags);
+
 }

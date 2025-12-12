@@ -54,7 +54,7 @@ public class HomeController {
         model.addAttribute("photos", photoPage.getContent());
         model.addAttribute("page", photoPage);
         model.addAttribute("showAll", showAll);
-        model.addAttribute("isSearch", false); // not in search mode
+        model.addAttribute("isSearch", false);
 
         return "photos/latest";
     }

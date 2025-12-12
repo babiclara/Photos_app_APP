@@ -123,4 +123,24 @@ public class PhotoServiceImpl implements PhotoService {
                 pageable
         );
     }
+
+    @Override
+    public void updatePhotoDetails(Long photoId,
+                                   User currentUser,
+                                   String description,
+                                   String rawHashtags) {
+
+        Photo photo = photoRepository.findById(photoId)
+                .orElseThrow(() -> new IllegalArgumentException("Photo not found"));
+
+        if (!photo.getOwner().getId().equals(currentUser.getId())) {
+            throw new IllegalStateException("You are not allowed to edit this photo.");
+        }
+
+        photo.setDescription(description);
+        photo.setHashtags(parseAndResolveHashtags(rawHashtags));
+
+        photoRepository.save(photo);
+    }
+
 }

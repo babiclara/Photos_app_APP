@@ -19,10 +19,7 @@ import org.springframework.security.oauth2.client.authentication.OAuth2Authentic
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -184,5 +181,22 @@ public class PhotoController {
         return LocalDateTime.parse(value);
     }
 
+
+    @PostMapping("/{id}/edit")
+    public String editPhoto(@PathVariable Long id,
+                            @RequestParam String description,
+                            @RequestParam(required = false) String hashtags,
+                            RedirectAttributes redirectAttributes) {
+
+        try {
+            User currentUser = getCurrentUser();
+            photoService.updatePhotoDetails(id, currentUser, description, hashtags);
+            redirectAttributes.addFlashAttribute("success", "Photo updated successfully.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+
+        return "redirect:/photos/my";
+    }
 
 }

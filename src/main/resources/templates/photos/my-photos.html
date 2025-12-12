@@ -48,7 +48,7 @@
                             <span th:text="${photo.sizeBytes + ' bytes'}"></span>
                         </div>
 
-                        <div class="small text-truncate">
+                        <div class="small text-truncate mb-1">
                             <span th:if="${#lists.isEmpty(photo.hashtags)}" class="text-muted">
                                 No hashtags
                             </span>
@@ -57,6 +57,42 @@
                                   th:text="${'#' + h.tag}">
                             </span>
                         </div>
+
+                        <button class="btn btn-link btn-sm p-0"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                th:attr="data-bs-target='#editForm-' + ${photo.id}">
+                            Edit
+                        </button>
+
+                        <div class="collapse mt-2" th:id="'editForm-' + ${photo.id}">
+                            <form class="small"
+                                  th:action="@{'/photos/' + ${photo.id} + '/edit'}"
+                                  method="post">
+
+                                <div class="mb-1">
+                                    <label class="form-label mb-0">Description</label>
+                                    <input type="text"
+                                           class="form-control form-control-sm"
+                                           name="description"
+                                           th:value="${photo.description}">
+                                </div>
+
+                                <div class="mb-1">
+                                    <label class="form-label mb-0">Hashtags (space or comma separated)</label>
+                                    <input type="text"
+                                           class="form-control form-control-sm"
+                                           name="hashtags"
+                                           placeholder="#cat #sunset">
+                                </div>
+
+                                <button type="submit"
+                                        class="btn btn-dark btn-sm mt-1">
+                                    Save
+                                </button>
+                            </form>
+                        </div>
+
                     </div>
                 </div>
             </div>
