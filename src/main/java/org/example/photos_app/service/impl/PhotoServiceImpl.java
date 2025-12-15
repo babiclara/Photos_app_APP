@@ -143,4 +143,10 @@ public class PhotoServiceImpl implements PhotoService {
         photoRepository.save(photo);
     }
 
+    @Override
+    public Photo getById(Long id) {
+        return photoRepository.findById(id)
+                .orElseThrow(() -> new IllegalStateException("Photo not found: " + id));
+    }
+
 }

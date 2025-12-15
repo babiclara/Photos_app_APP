@@ -39,4 +39,6 @@ public interface PhotoService {
                             String description,
                             String rawHashtags);
 
+    Photo getById(Long id);
+
 }

@@ -3,14 +3,22 @@ package org.example.photos_app.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
+import org.example.photos_app.service.ImageProcessingService;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.UserService;
 import org.example.photos_app.util.PhotoSearchHelper;
+import org.example.photos_app.web.dto.DownloadOptions;
+import org.example.photos_app.web.dto.ProcessedImageResult;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -23,6 +31,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -36,6 +46,8 @@ public class PhotoController {
 
     private final PhotoService photoService;
     private final UserService userService;
+    private final ImageProcessingService imageProcessingService;
+
 
 
     private User getCurrentUser() {
@@ -197,6 +209,80 @@ public class PhotoController {
         }
 
         return "redirect:/photos/my";
+    }
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<?> downloadPhoto(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "ORIGINAL") String mode,
+            @RequestParam(defaultValue = "ORIGINAL") String format,
+            @RequestParam(defaultValue = "ORIGINAL") String resizeOption,
+            @RequestParam(defaultValue = "false") boolean sepia,
+            @RequestParam(defaultValue = "false") boolean blur,
+            @RequestParam(defaultValue = "MEDIUM") String blurStrength
+    ) {
+        User currentUser = getCurrentUser();
+
+        Photo photo = photoService.getById(id);
+
+        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        boolean isOwner = photo.getOwner() != null && photo.getOwner().getId().equals(currentUser.getId());
+
+        if (!isOwner && !isAdmin) {
+            throw new IllegalStateException("You are not allowed to download this photo.");
+        }
+
+        if ("ORIGINAL".equalsIgnoreCase(mode)) {
+
+            Path originalPath = resolveOriginalPath(photo);
+            Resource resource = new FileSystemResource(originalPath);
+
+            String downloadName = (photo.getOriginalFilename() != null && !photo.getOriginalFilename().isBlank())
+                    ? photo.getOriginalFilename()
+                    : "photo";
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + downloadName + "\"")
+                    .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                    .body(resource);
+        }
+
+        DownloadOptions options = DownloadOptions.builder()
+                .format(format)
+                .resizeOption(resizeOption)
+                .sepia(sepia)
+                .blur(blur)
+                .blurStrength(blurStrength)
+                .build();
+
+        Path originalPath = resolveOriginalPath(photo);
+
+        ProcessedImageResult result = imageProcessingService.process(
+                originalPath,
+                photo.getOriginalFilename(),
+                options
+        );
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + result.getOutputFilename() + "\"")
+                .contentType(MediaType.parseMediaType(result.getContentType()))
+                .body(result.getBytes());
+    }
+
+
+    private Path resolveOriginalPath(Photo photo) {
+        Path path = Paths.get(photo.getOriginalFilePath());
+        if (!path.isAbsolute() && path.getParent() == null) {
+            path = Paths.get("uploads").resolve(path);
+        }
+        if (!path.toFile().exists()) {
+            throw new IllegalStateException(
+                    "Original file not found on disk: " + path.toAbsolutePath()
+            );
+        }
+        return path;
     }
 
 }
