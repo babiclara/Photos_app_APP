@@ -146,6 +146,102 @@
                         </div>
                     </div>
 
+                    <div class="modal fade"
+                         th:id="'downloadModal-' + ${photo.id}"
+                         tabindex="-1"
+                         aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Download</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+
+                                <div class="modal-body">
+
+                                    <div class="d-grid mb-3">
+                                        <a class="btn btn-outline-dark"
+                                           th:href="@{'/photos/' + ${photo.id} + '/download'(mode='ORIGINAL')}">
+                                            Download original
+                                        </a>
+                                    </div>
+
+                                    <hr class="my-3"/>
+
+                                    <form th:action="@{'/photos/' + ${photo.id} + '/download'}" method="get">
+                                        <input type="hidden" name="mode" value="PROCESSED"/>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Format</label>
+                                            <select name="format" class="form-select form-select-sm">
+                                                <option value="ORIGINAL">Keep original format</option>
+                                                <option value="JPG">JPG</option>
+                                                <option value="PNG">PNG</option>
+                                                <option value="BMP">BMP</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Resize</label>
+                                            <!-- IMPORTANT: must match your controller param name resizeOption -->
+                                            <select name="resizeOption" class="form-select form-select-sm">
+                                                <option value="ORIGINAL">Keep original size</option>
+                                                <option value="MEDIUM">Max width 1280px</option>
+                                                <option value="SMALL">Max width 800px</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Filters</label>
+
+                                            <div class="form-check">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="sepia"
+                                                       value="true"
+                                                       th:attr="id='sepiaChk-' + ${photo.id}">
+                                                <label class="form-check-label"
+                                                       th:attr="for='sepiaChk-' + ${photo.id}">
+                                                    Sepia
+                                                </label>
+                                            </div>
+
+                                            <div class="form-check mt-1">
+                                                <input class="form-check-input"
+                                                       type="checkbox"
+                                                       name="blur"
+                                                       value="true"
+                                                       th:attr="id='blurChk-' + ${photo.id}">
+                                                <label class="form-check-label"
+                                                       th:attr="for='blurChk-' + ${photo.id}">
+                                                    Blur
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-2">
+                                            <label class="form-label">Blur strength</label>
+                                            <select name="blurStrength" class="form-select form-select-sm">
+                                                <option value="LOW">Low</option>
+                                                <option value="MEDIUM" selected>Medium</option>
+                                                <option value="HIGH">High</option>
+                                            </select>
+                                            <div class="form-text small text-muted">Used only if Blur is checked.</div>
+                                        </div>
+
+                                        <div class="d-grid mt-3">
+                                            <button type="submit" class="btn btn-dark">
+                                                Download with selected filters
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="card-body p-2">
 
                         <div class="small fw-semibold text-truncate mb-1"
@@ -167,6 +263,14 @@
                             </span>
                         </div>
 
+                        <button class="btn btn-minimal"
+                                type="button"
+                                data-bs-toggle="modal"
+                                th:attr="data-bs-target='#downloadModal-' + ${photo.id}">
+                            Download
+                        </button>
+
+
                     </div>
                 </div>
             </div>
@@ -176,5 +280,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/download-modal-reset.js"></script>
+
 </body>
 </html>
