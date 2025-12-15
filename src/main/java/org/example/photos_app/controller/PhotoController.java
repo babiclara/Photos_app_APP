@@ -198,17 +198,22 @@ public class PhotoController {
     public String editPhoto(@PathVariable Long id,
                             @RequestParam String description,
                             @RequestParam(required = false) String hashtags,
+                            @RequestHeader(value = "Referer", required = false) String referer,
                             RedirectAttributes redirectAttributes) {
 
         try {
             User currentUser = getCurrentUser();
-            photoService.updatePhotoDetails(id, currentUser, description, hashtags);
+
+            boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+            photoService.updatePhotoDetails(id, currentUser, description, hashtags, isAdmin);
             redirectAttributes.addFlashAttribute("success", "Photo updated successfully.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
-        return "redirect:/photos/my";
+        return "redirect:" + (referer != null ? referer : "/photos/my");
     }
 
     @GetMapping("/{id}/download")
@@ -283,6 +288,17 @@ public class PhotoController {
             );
         }
         return path;
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deletePhoto(@PathVariable Long id, RedirectAttributes ra) {
+        User currentUser = getCurrentUser();
+        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
+        photoService.deletePhoto(id, currentUser, isAdmin);
+        ra.addFlashAttribute("success", "Photo deleted.");
+        return "redirect:/photos/all";
     }
 
 }

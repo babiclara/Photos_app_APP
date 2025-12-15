@@ -37,8 +37,11 @@ public interface PhotoService {
     void updatePhotoDetails(Long photoId,
                             User currentUser,
                             String description,
-                            String rawHashtags);
+                            String rawHashtags,
+                            boolean isAdmin);
 
     Photo getById(Long id);
+
+    void deletePhoto(Long photoId, User currentUser, boolean isAdmin);
 
 }

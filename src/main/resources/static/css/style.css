@@ -81,3 +81,26 @@ body {
     outline: none;
     box-shadow: none;
 }
+
+.btn-minimal-edit {
+    color: #d97706;
+}
+
+.btn-minimal-edit:hover {
+    color: #b45309;
+}
+
+.btn-minimal-delete {
+    color: #dc2626;
+}
+
+.btn-minimal-delete:hover {
+    color: #b91c1c;
+}
+.btn-minimal-save {
+    color: #26d9d3;
+}
+
+.btn-minimal-save:hover {
+    color: #7cc1c1;
+}

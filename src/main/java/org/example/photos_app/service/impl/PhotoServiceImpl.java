@@ -15,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -128,12 +131,16 @@ public class PhotoServiceImpl implements PhotoService {
     public void updatePhotoDetails(Long photoId,
                                    User currentUser,
                                    String description,
-                                   String rawHashtags) {
+                                   String rawHashtags,
+                                   boolean isAdmin) {
 
         Photo photo = photoRepository.findById(photoId)
                 .orElseThrow(() -> new IllegalArgumentException("Photo not found"));
 
-        if (!photo.getOwner().getId().equals(currentUser.getId())) {
+        boolean isOwner = photo.getOwner() != null
+                && photo.getOwner().getId().equals(currentUser.getId());
+
+        if (!isOwner && !isAdmin) {
             throw new IllegalStateException("You are not allowed to edit this photo.");
         }
 
@@ -147,6 +154,36 @@ public class PhotoServiceImpl implements PhotoService {
     public Photo getById(Long id) {
         return photoRepository.findById(id)
                 .orElseThrow(() -> new IllegalStateException("Photo not found: " + id));
+    }
+
+    @Override
+    public void deletePhoto(Long photoId, User currentUser, boolean isAdmin) {
+
+        Photo photo = photoRepository.findById(photoId)
+                .orElseThrow(() -> new IllegalArgumentException("Photo not found"));
+
+        boolean isOwner = photo.getOwner() != null
+                && photo.getOwner().getId().equals(currentUser.getId());
+
+        if (!isOwner && !isAdmin) {
+            throw new IllegalStateException("You are not allowed to delete this photo.");
+        }
+
+        if (photo.getOriginalFilePath() != null) {
+            Path path = Paths.get(photo.getOriginalFilePath());
+
+            if (!path.isAbsolute() && path.getParent() == null) {
+                path = Paths.get("uploads").resolve(path);
+            }
+
+            try {
+                Files.deleteIfExists(path);
+            } catch (Exception e) {
+                System.err.println("Failed to delete file: " + path);
+            }
+        }
+
+        photoRepository.delete(photo);
     }
 
 }

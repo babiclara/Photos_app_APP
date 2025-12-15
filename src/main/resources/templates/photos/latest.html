@@ -263,6 +263,59 @@
                             </span>
                         </div>
 
+                        <div sec:authorize="hasRole('ADMIN')">
+
+                            <button class="btn-minimal btn-minimal-edit"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    th:attr="data-bs-target='#manageForm-' + ${photo.id}">
+                                Edit
+                            </button>
+
+
+                            <div class="collapse mt-2" th:id="'manageForm-' + ${photo.id}">
+
+                                <form class="small mb-2"
+                                      th:action="@{'/photos/' + ${photo.id} + '/edit'}"
+                                      method="post">
+
+                                    <div class="mb-1">
+                                        <label class="form-label mb-0">Description</label>
+                                        <input type="text"
+                                               class="form-control form-control-sm"
+                                               name="description"
+                                               th:value="${photo.description}">
+                                    </div>
+
+                                    <div class="mb-1">
+                                        <label class="form-label mb-0">Hashtags (space or comma separated)</label>
+                                        <input type="text"
+                                               class="form-control form-control-sm"
+                                               name="hashtags"
+                                               placeholder="#cat #sunset">
+
+                                    </div>
+
+                                    <button type="submit" class="btn-minimal btn-minimal-save">
+                                        Save
+                                    </button>
+
+                                </form>
+
+                                <form th:action="@{'/photos/' + ${photo.id} + '/delete'}"
+                                      method="post"
+                                      onsubmit="return confirm('Delete this photo? This cannot be undone.');">
+
+                                    <button type="submit"
+                                            class="btn-minimal btn-minimal-delete">
+                                        Delete photo
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </div>
+
                         <button class="btn btn-minimal"
                                 type="button"
                                 data-bs-toggle="modal"
