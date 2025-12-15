@@ -36,28 +36,14 @@ public class SecurityConfig {
                         .usernameParameter("email")
                         .passwordParameter("password")
                         .successHandler((request, response, authentication) -> {
-                            boolean isAdmin = authentication.getAuthorities().stream()
-                                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-                            if (isAdmin) {
-                                response.sendRedirect("/admin/home");
-                            } else {
-                                response.sendRedirect("/user/home");
-                            }
+                            response.sendRedirect("/user/home");
                         })
                         .permitAll()
                 )
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            boolean isAdmin = authentication.getAuthorities().stream()
-                                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-                            if (isAdmin) {
-                                response.sendRedirect("/admin/home");
-                            } else {
-                                response.sendRedirect("/user/home");
-                            }
+                            response.sendRedirect("/user/home");
                         })
                 )
                 .logout(logout -> logout
