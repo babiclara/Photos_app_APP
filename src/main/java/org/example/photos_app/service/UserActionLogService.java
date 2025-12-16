@@ -8,9 +8,8 @@ import org.springframework.data.domain.Pageable;
 
 public interface UserActionLogService {
 
-    void log(User user, UserActionType actionType, String description, String ipAddress);
+    void log(User user, UserActionType actionType, String description);
 
     Page<UserActionLog> getAllLogs(Pageable pageable);
 
-    Page<UserActionLog> getLogsForUser(User user, Pageable pageable);
 }

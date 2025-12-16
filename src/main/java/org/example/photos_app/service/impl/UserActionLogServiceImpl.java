@@ -19,12 +19,11 @@ public class UserActionLogServiceImpl implements UserActionLogService {
     private final UserActionLogRepository userActionLogRepository;
 
     @Override
-    public void log(User user, UserActionType actionType, String description, String ipAddress) {
+    public void log(User user, UserActionType actionType, String description) {
         UserActionLog log = new UserActionLog();
         log.setUser(user);
         log.setActionType(actionType);
         log.setDescription(description);
-        log.setIpAddress(ipAddress);
         log.setTimestamp(LocalDateTime.now());
         userActionLogRepository.save(log);
     }
@@ -32,10 +31,5 @@ public class UserActionLogServiceImpl implements UserActionLogService {
     @Override
     public Page<UserActionLog> getAllLogs(Pageable pageable) {
         return userActionLogRepository.findAllByOrderByTimestampDesc(pageable);
-    }
-
-    @Override
-    public Page<UserActionLog> getLogsForUser(User user, Pageable pageable) {
-        return userActionLogRepository.findByUserOrderByTimestampDesc(user, pageable);
     }
 }

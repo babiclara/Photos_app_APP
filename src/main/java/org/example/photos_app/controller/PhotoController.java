@@ -3,8 +3,10 @@ package org.example.photos_app.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
+import org.example.photos_app.model.enums.UserActionType;
 import org.example.photos_app.service.ImageProcessingService;
 import org.example.photos_app.service.PhotoService;
+import org.example.photos_app.service.UserActionLogService;
 import org.example.photos_app.service.UserService;
 import org.example.photos_app.util.PhotoSearchHelper;
 import org.example.photos_app.web.dto.DownloadOptions;
@@ -50,6 +52,7 @@ public class PhotoController {
     private final PhotoService photoService;
     private final UserService userService;
     private final ImageProcessingService imageProcessingService;
+    private final UserActionLogService userActionLogService;
 
 
 
@@ -261,6 +264,11 @@ public class PhotoController {
             }
 
             Resource resource = new FileSystemResource(originalPath);
+            userActionLogService.log(
+                    currentUser,
+                    UserActionType.DOWNLOAD_PHOTO,
+                    "Downloaded original photo"
+            );
 
             String downloadName = (photo.getOriginalFilename() != null && !photo.getOriginalFilename().isBlank())
                     ? photo.getOriginalFilename()
@@ -287,6 +295,8 @@ public class PhotoController {
                 photo.getOriginalFilename(),
                 options
         );
+
+
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + result.getOutputFilename() + "\"")

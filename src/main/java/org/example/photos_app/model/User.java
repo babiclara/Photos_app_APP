@@ -35,7 +35,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private AuthProvider authProvider; // local,google, github
+    private AuthProvider authProvider; // local,google,github
 
     private String providerUserId;
 

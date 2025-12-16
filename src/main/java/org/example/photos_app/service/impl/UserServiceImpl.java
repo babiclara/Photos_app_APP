@@ -101,8 +101,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userActionLogService.log(
                 saved,
                 UserActionType.REGISTER,
-                "Local registration with package " + (pack != null ? pack.getName() : "NONE"),
-                null
+                "Local registration with package " + (pack != null ? pack.getName() : "NONE")
         );
 
         return saved;
@@ -139,8 +138,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
                 user,
                 UserActionType.CHANGE_PACKAGE,
                 "Requested change to package " + newPackage.getName()
-                        + " effective from " + effectiveFrom,
-                null
+                        + " effective from " + effectiveFrom
         );
     }
 
@@ -157,9 +155,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userActionLogService.log(
                 user,
                 UserActionType.UPLOAD_PHOTO,
-                "Uploaded photo, size=" + bytesToMb(photoSizeBytes) + " MB",
-                null
-        );
+                "Uploaded photo, size=" + bytesToMb(photoSizeBytes) + " MB");
     }
 
     @Override
@@ -198,9 +194,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userActionLogService.log(
                 saved,
                 UserActionType.REGISTER,
-                "OAuth2 registration with provider " + provider,
-                null
-        );
+                "OAuth2 registration with provider " + provider);
         return saved;
     }
 
@@ -226,9 +220,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
             userActionLogService.log(
                     user,
                     UserActionType.CHANGE_PACKAGE,
-                    "Scheduled package change applied to " + newPack.getName(),
-                    null
-            );
+                    "Scheduled package change applied to " + newPack.getName());
         }
     }
     @Override

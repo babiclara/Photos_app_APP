@@ -29,8 +29,7 @@ public class AuthSuccessListener {
                     userActionLogService.log(
                             user,
                             UserActionType.LOGIN,
-                            "User logged in",
-                            null
+                            "User logged in"
                     );
                 }
         );

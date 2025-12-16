@@ -31,5 +31,4 @@ public class UserActionLog {
     @Column(length = 1000)
     private String description;
 
-    private String ipAddress;
 }
