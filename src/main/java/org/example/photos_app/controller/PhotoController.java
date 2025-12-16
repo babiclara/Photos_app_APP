@@ -17,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -29,8 +30,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
@@ -230,6 +233,12 @@ public class PhotoController {
 
         Photo photo = photoService.getById(id);
 
+        if (photo == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "there is no photo to download.");
+        }
+
+
+
         boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
@@ -241,7 +250,16 @@ public class PhotoController {
 
         if ("ORIGINAL".equalsIgnoreCase(mode)) {
 
-            Path originalPath = resolveOriginalPath(photo);
+            Path originalPath;
+            try {
+                originalPath = resolveOriginalPath(photo);
+            } catch (IllegalStateException ex) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "There is no photo to download."
+                );
+            }
+
             Resource resource = new FileSystemResource(originalPath);
 
             String downloadName = (photo.getOriginalFilename() != null && !photo.getOriginalFilename().isBlank())

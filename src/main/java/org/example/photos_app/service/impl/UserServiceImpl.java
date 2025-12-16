@@ -6,6 +6,7 @@ import org.example.photos_app.model.User;
 import org.example.photos_app.model.enums.AuthProvider;
 import org.example.photos_app.model.enums.UserActionType;
 import org.example.photos_app.model.enums.UserRole;
+import org.example.photos_app.repository.SubscriptionPackageRepository;
 import org.example.photos_app.repository.UserRepository;
 import org.example.photos_app.service.SubscriptionPackageService;
 import org.example.photos_app.service.UserActionLogService;
@@ -41,6 +42,7 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     private final UserActionLogService userActionLogService;
     private final PasswordEncoder passwordEncoder;
     private final SubscriptionPackageService subscriptionPackageService;
+    private final SubscriptionPackageRepository subscriptionPackageRepository;
 
 
     @Override
@@ -229,5 +231,23 @@ public class UserServiceImpl implements UserService, UserDetailsService {
             );
         }
     }
+    @Override
+    public List<User> findAllUsers() {
+        return userRepository.findAll();
+    }
+
+    @Override
+    public void adminUpdateUserPackage(Long userId, Long packageId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        SubscriptionPackage pack = subscriptionPackageRepository.findById(packageId)
+                .orElseThrow(() -> new IllegalArgumentException("Package not found"));
+
+        user.setSubscriptionPackage(pack);
+
+        userRepository.save(user);
+    }
+
 
 }

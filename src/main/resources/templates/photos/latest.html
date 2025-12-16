@@ -184,7 +184,6 @@
 
                                         <div class="mb-2">
                                             <label class="form-label">Resize</label>
-                                            <!-- IMPORTANT: must match your controller param name resizeOption -->
                                             <select name="resizeOption" class="form-select form-select-sm">
                                                 <option value="ORIGINAL">Keep original size</option>
                                                 <option value="MEDIUM">Max width 1280px</option>
@@ -322,8 +321,6 @@
                                 th:attr="data-bs-target='#downloadModal-' + ${photo.id}">
                             Download
                         </button>
-
-
                     </div>
                 </div>
             </div>

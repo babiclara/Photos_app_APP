@@ -3,6 +3,7 @@ package org.example.photos_app.service;
 import org.example.photos_app.model.SubscriptionPackage;
 import org.example.photos_app.model.User;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserService {
@@ -23,4 +24,6 @@ public interface UserService {
 
     void applyScheduledPackageChanges();
 
+    List<User> findAllUsers();
+    void adminUpdateUserPackage(Long userId, Long packageId);
 }

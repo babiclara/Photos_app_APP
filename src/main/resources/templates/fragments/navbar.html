@@ -33,7 +33,7 @@
                 </li>
 
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                    <a class="nav-link text-warning" th:href="@{/admin/dashboard}">Admin</a>
+                    <a class="nav-link text-warning" th:href="@{/admin/users}">Users</a>
                 </li>
 
                 <li class="nav-item ms-lg-3" sec:authorize="isAuthenticated()">
