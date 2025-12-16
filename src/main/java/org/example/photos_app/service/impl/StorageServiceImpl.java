@@ -58,8 +58,6 @@ public class StorageServiceImpl implements StorageService {
 
         ImageIO.write(processed, targetFormat, path.toFile());
 
-        log.info("Saved image as {} with resizeOption={} to {}", targetFormat, resizeOption, path);
-
         return filename;
     }
 }

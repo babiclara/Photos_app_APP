@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Action Logs</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: mainNavbar}"></div>
+
+<main class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h4 mb-1">User action logs</h1>
+        </div>
+    </div>
+
+    <div th:if="${logs.content.isEmpty()}">
+        <div class="alert alert-info py-2 small">
+            No user actions found.
+        </div>
+    </div>
+
+    <div th:if="${!logs.content.isEmpty()}">
+        <div class="card shadow-sm app-card">
+            <div class="card-body p-0">
+
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th class="small">Date & time</th>
+                            <th class="small">User</th>
+                            <th class="small">Action</th>
+                            <th class="small">Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="log : ${logs.content}">
+                            <td class="small text-muted"
+                                th:text="${#temporals.format(log.timestamp, 'yyyy-MM-dd HH:mm')}">2025-12-16 11:10</td>
+
+                            <td class="small fw-semibold"
+                                th:text="${log.user != null ? log.user.email : 'System'}">user@email.com</td>
+
+                            <td class="small">
+                                <span class="badge bg-light text-muted border"
+                                      th:text="${log.actionType}">LOGIN</span>
+                            </td>
+
+                            <td class="small" th:text="${log.description}">Description</td>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <nav class="mt-3">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item" th:classappend="${logs.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/logs(page=${logs.number - 1})}">Previous</a>
+                </li>
+
+                <li class="page-item disabled">
+                    <span class="page-link">
+                        Page <span th:text="${logs.number + 1}"></span>
+                        of <span th:text="${logs.totalPages}"></span>
+                    </span>
+                </li>
+
+                <li class="page-item" th:classappend="${logs.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/admin/logs(page=${logs.number + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

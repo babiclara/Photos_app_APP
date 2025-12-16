@@ -35,6 +35,9 @@
                 <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                     <a class="nav-link text-warning" th:href="@{/admin/users}">Users</a>
                 </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link text-warning" th:href="@{/admin/logs}">Logs</a>
+                </li>
 
                 <li class="nav-item ms-lg-3" sec:authorize="isAuthenticated()">
                     <a class="btn btn-sm btn-outline-light" th:href="@{/logout}">Logout</a>

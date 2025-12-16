@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-//STRATEGY - usage limits per package (each limitstrategy has different rules and we are plugging all of them
+//STRATEGY - usage limits per package (each limitstrategy has different rules, we are plugging all of them
 //in the code instead of writing if statements
 
 //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.

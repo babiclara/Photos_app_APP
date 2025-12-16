@@ -165,9 +165,9 @@ public class PhotoServiceImpl implements PhotoService {
         boolean isOwner = photo.getOwner() != null
                 && photo.getOwner().getId().equals(currentUser.getId());
 
-        if (!isOwner && !isAdmin) {
-            throw new IllegalStateException("You are not allowed to delete this photo.");
-        }
+//        if (!isOwner && !isAdmin) {
+//            throw new IllegalStateException("You are not allowed to delete this photo.");
+//        }
 
         if (photo.getOriginalFilePath() != null) {
             Path path = Paths.get(photo.getOriginalFilePath());

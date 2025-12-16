@@ -26,7 +26,6 @@ public class UserActionLogServiceImpl implements UserActionLogService {
         log.setDescription(description);
         log.setIpAddress(ipAddress);
         log.setTimestamp(LocalDateTime.now());
-
         userActionLogRepository.save(log);
     }
 
