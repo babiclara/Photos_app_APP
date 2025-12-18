@@ -8,6 +8,9 @@ import org.springframework.context.event.EventListener;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
+//OBSERVER - spring security publishes the event (AuthenticationSuccessEvent) and
+//listener subscribes to it (listens for it and reacts to it)
+
 @Component
 @RequiredArgsConstructor
 public class AuthSuccessListener {

@@ -26,6 +26,7 @@ public interface PhotoService {
 
     Page<Photo> getPhotosByOwner(User owner, Pageable pageable);
 
+    //i can add here author and hashtag to avoid in-memory filtering
     Page<Photo> search(
             Long minSizeBytes,
             Long maxSizeBytes,

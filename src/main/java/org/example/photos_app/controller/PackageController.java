@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+//MVC (model - view - controller)
+
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/user")
@@ -19,18 +21,14 @@ public class PackageController {
     private final UserService userService;
     private final SubscriptionPackageService subscriptionPackageService;
 
+    @ModelAttribute("packages")
+    public List<SubscriptionPackage> packages() {
+        return subscriptionPackageService.findAll();
+    }
+
     @GetMapping("/packages/change")
-    public String showChangePackagePage(@ModelAttribute("currentUser") User currentUser,
-                                        Model model) {
-        if (currentUser == null) {
-            return "redirect:/login";
-        }
-
-        List<SubscriptionPackage> packages = subscriptionPackageService.findAll();
-
-        model.addAttribute("currentUser", currentUser);
-        model.addAttribute("packages", packages);
-
+    public String showChangePackagePage(@ModelAttribute("currentUser") User currentUser) {
+        if (currentUser == null) return "redirect:/login";
         return "user/change-package";
     }
 
@@ -39,9 +37,7 @@ public class PackageController {
                                       @RequestParam("selectedPackageId") Long selectedPackageId,
                                       Model model) {
 
-        if (currentUser == null) {
-            return "redirect:/login";
-        }
+        if (currentUser == null) return "redirect:/login";
 
         SubscriptionPackage newPackage = subscriptionPackageService.findById(selectedPackageId)
                 .orElseThrow(() -> new IllegalStateException("Package not found"));
@@ -49,17 +45,12 @@ public class PackageController {
         try {
             userService.changeUserPackage(currentUser, newPackage);
             model.addAttribute("successMessage", "Package change requested successfully.");
-        } catch (Exception ex) {
+        } catch (IllegalStateException | IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
         }
 
-        List<SubscriptionPackage> packages = subscriptionPackageService.findAll();
-        model.addAttribute("currentUser", currentUser);
-        model.addAttribute("packages", packages);
-
         return "user/change-package";
     }
-
     @GetMapping("/usage")
     public String showUsage(@ModelAttribute("currentUser") User currentUser,
                             Model model) {
@@ -67,10 +58,7 @@ public class PackageController {
         if (currentUser == null) {
             return "redirect:/login";
         }
-
-        model.addAttribute("currentUser", currentUser);
         model.addAttribute("subscriptionPackage", currentUser.getSubscriptionPackage());
-
         return "user/usage";
     }
 

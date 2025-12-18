@@ -4,30 +4,18 @@ import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
 import org.example.photos_app.model.enums.UserActionType;
+import org.example.photos_app.service.CurrentUserService;
 import org.example.photos_app.service.ImageProcessingService;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.UserActionLogService;
-import org.example.photos_app.service.UserService;
 import org.example.photos_app.util.PhotoSearchHelper;
 import org.example.photos_app.web.dto.DownloadOptions;
 import org.example.photos_app.web.dto.ProcessedImageResult;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableDefault;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
-import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.http.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -35,14 +23,11 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.nio.file.Files;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
-
-//ADAPTER - converting authentification and OAuth2User to user
-//Adapt external representation (security principal) into internal domain object (User)
 
 @Controller
 @RequiredArgsConstructor
@@ -50,67 +35,17 @@ import java.util.List;
 public class PhotoController {
 
     private final PhotoService photoService;
-    private final UserService userService;
     private final ImageProcessingService imageProcessingService;
     private final UserActionLogService userActionLogService;
+    private final CurrentUserService currentUserService;
 
-
-
-    private User getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-
-        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
-            throw new IllegalStateException("No authenticated user");
-        }
-
-        if (auth instanceof OAuth2AuthenticationToken oauthToken) {
-            return resolveOAuth2User(oauthToken);
-        }
-
-        if (auth.getPrincipal() instanceof UserDetails userDetails) {
-            String email = userDetails.getUsername();
-            return userService.findByEmail(email)
-                    .orElseThrow(() -> new IllegalStateException("User not found: " + email));
-        }
-
-        throw new IllegalStateException("Unsupported authentication type: " + auth.getClass());
+    private User requireCurrentUser() {
+        return currentUserService.getRequiredCurrentUser();
     }
 
-    private User resolveOAuth2User(OAuth2AuthenticationToken oauthToken) {
-        OAuth2User oAuth2User = oauthToken.getPrincipal();
-        String registrationId = oauthToken.getAuthorizedClientRegistrationId();
-
-        String email;
-        String displayName;
-
-        if ("google".equals(registrationId)) {
-            email = (String) oAuth2User.getAttribute("email");
-            displayName = (String) oAuth2User.getAttribute("name");
-        } else if ("github".equals(registrationId)) {
-            email = (String) oAuth2User.getAttribute("email");
-            String login = (String) oAuth2User.getAttribute("login");
-
-            if (email == null && login != null) {
-                email = login + "@github.local";
-            }
-
-            displayName = (String) oAuth2User.getAttribute("name");
-            if (displayName == null) {
-                displayName = login;
-            }
-        } else {
-            throw new IllegalStateException("Unsupported OAuth2 provider: " + registrationId);
-        }
-
-        if (email == null) {
-            throw new IllegalStateException("Cannot determine email for OAuth2 user");
-        }
-
-        String providerUserId = oAuth2User.getName();
-
-        return userService.handleOAuthLogin(registrationId, email, displayName, providerUserId);
+    private boolean isAdmin() {
+        return currentUserService.isCurrentUserAdmin();
     }
-
 
     @GetMapping("/upload")
     public String showUploadForm() {
@@ -125,23 +60,19 @@ public class PhotoController {
                                @RequestParam(value = "resizeOption", defaultValue = "ORIGINAL") String resizeOption,
                                RedirectAttributes redirectAttributes) {
         try {
-            User owner = getCurrentUser();
+            User owner = requireCurrentUser();
             photoService.uploadPhoto(owner, file, description, rawHashtags, format, resizeOption);
             redirectAttributes.addFlashAttribute("success", "Photo uploaded successfully.");
-        } catch (Exception e) {
+        } catch (IllegalStateException | IllegalArgumentException | IOException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/photos/my";
     }
 
-
     @GetMapping("/my")
-    public String myPhotos(@PageableDefault(size = 12) Pageable pageable,
-                           Model model) {
-
-        User owner = getCurrentUser();
+    public String myPhotos(@PageableDefault(size = 12) Pageable pageable, Model model) {
+        User owner = requireCurrentUser();
         Page<Photo> page = photoService.getPhotosByOwner(owner, pageable);
-
         model.addAttribute("page", page);
         return "photos/my-photos";
     }
@@ -166,6 +97,7 @@ public class PhotoController {
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
+
         Page<Photo> basePage = photoService.search(
                 minSize,
                 maxSize,
@@ -191,14 +123,10 @@ public class PhotoController {
         return "photos/latest";
     }
 
-
     private LocalDateTime parseDateTime(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
+        if (value == null || value.isBlank()) return null;
         return LocalDateTime.parse(value);
     }
-
 
     @PostMapping("/{id}/edit")
     public String editPhoto(@PathVariable Long id,
@@ -206,16 +134,11 @@ public class PhotoController {
                             @RequestParam(required = false) String hashtags,
                             @RequestHeader(value = "Referer", required = false) String referer,
                             RedirectAttributes redirectAttributes) {
-
         try {
-            User currentUser = getCurrentUser();
-
-            boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-            photoService.updatePhotoDetails(id, currentUser, description, hashtags, isAdmin);
+            User currentUser = requireCurrentUser();
+            photoService.updatePhotoDetails(id, currentUser, description, hashtags, isAdmin());
             redirectAttributes.addFlashAttribute("success", "Photo updated successfully.");
-        } catch (Exception e) {
+        } catch (IllegalStateException | IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
@@ -223,52 +146,34 @@ public class PhotoController {
     }
 
     @GetMapping("/{id}/download")
-    public ResponseEntity<?> downloadPhoto(
-            @PathVariable Long id,
-            @RequestParam(defaultValue = "ORIGINAL") String mode,
-            @RequestParam(defaultValue = "ORIGINAL") String format,
-            @RequestParam(defaultValue = "ORIGINAL") String resizeOption,
-            @RequestParam(defaultValue = "false") boolean sepia,
-            @RequestParam(defaultValue = "false") boolean blur,
-            @RequestParam(defaultValue = "MEDIUM") String blurStrength
-    ) {
-        User currentUser = getCurrentUser();
+    public ResponseEntity<?> downloadPhoto(@PathVariable Long id,
+                                           @RequestParam(defaultValue = "ORIGINAL") String mode,
+                                           @RequestParam(defaultValue = "ORIGINAL") String format,
+                                           @RequestParam(defaultValue = "ORIGINAL") String resizeOption,
+                                           @RequestParam(defaultValue = "false") boolean sepia,
+                                           @RequestParam(defaultValue = "false") boolean blur,
+                                           @RequestParam(defaultValue = "MEDIUM") String blurStrength) {
 
-        Photo photo = photoService.getById(id);
+        User currentUser = requireCurrentUser();
 
-        if (photo == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "there is no photo to download.");
+        Photo photo;
+        try {
+            photo = photoService.getById(id);
+        } catch (IllegalStateException ex) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no photo to download.");
         }
 
-
-
-        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        boolean isOwner = photo.getOwner() != null && photo.getOwner().getId().equals(currentUser.getId());
-
-        if (!isOwner && !isAdmin) {
-            throw new IllegalStateException("You are not allowed to download this photo.");
+        boolean owner = photo.getOwner() != null && photo.getOwner().getId().equals(currentUser.getId());
+        boolean admin = isAdmin();
+        if (!owner && !admin) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to download this photo.");
         }
 
         if ("ORIGINAL".equalsIgnoreCase(mode)) {
-
-            Path originalPath;
-            try {
-                originalPath = resolveOriginalPath(photo);
-            } catch (IllegalStateException ex) {
-                throw new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "There is no photo to download."
-                );
-            }
-
+            Path originalPath = resolveOriginalPath(photo);
             Resource resource = new FileSystemResource(originalPath);
-            userActionLogService.log(
-                    currentUser,
-                    UserActionType.DOWNLOAD_PHOTO,
-                    "Downloaded original photo"
-            );
+
+            userActionLogService.log(currentUser, UserActionType.DOWNLOAD_PHOTO, "Downloaded original photo");
 
             String downloadName = (photo.getOriginalFilename() != null && !photo.getOriginalFilename().isBlank())
                     ? photo.getOriginalFilename()
@@ -296,7 +201,12 @@ public class PhotoController {
                 options
         );
 
-
+        userActionLogService.log(
+                currentUser,
+                UserActionType.DOWNLOAD_PHOTO,
+                "Downloaded processed photo (format=" + format + ", resize=" + resizeOption
+                        + ", sepia=" + sepia + ", blur=" + blur + ", strength=" + blurStrength + ")"
+        );
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + result.getOutputFilename() + "\"")
@@ -304,29 +214,28 @@ public class PhotoController {
                 .body(result.getBytes());
     }
 
-
     private Path resolveOriginalPath(Photo photo) {
+        if (photo.getOriginalFilePath() == null || photo.getOriginalFilePath().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no photo to download.");
+        }
+
         Path path = Paths.get(photo.getOriginalFilePath());
-        if (!path.isAbsolute() && path.getParent() == null) {
+
+        if (!path.isAbsolute()) {
             path = Paths.get("uploads").resolve(path);
         }
+
         if (!path.toFile().exists()) {
-            throw new IllegalStateException(
-                    "Original file not found on disk: " + path.toAbsolutePath()
-            );
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no photo to download.");
         }
         return path;
     }
 
     @PostMapping("/{id}/delete")
     public String deletePhoto(@PathVariable Long id, RedirectAttributes ra) {
-        User currentUser = getCurrentUser();
-        boolean isAdmin = SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-
-        photoService.deletePhoto(id, currentUser, isAdmin);
+        User currentUser = requireCurrentUser();
+        photoService.deletePhoto(id, currentUser, isAdmin());
         ra.addFlashAttribute("success", "Photo deleted.");
         return "redirect:/photos/all";
     }
-
 }
