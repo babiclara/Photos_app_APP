@@ -3,6 +3,8 @@ package org.example.photos_app.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+//BUILDER
+
 @Entity
 @Table(name = "subscription_packages")
 @Getter

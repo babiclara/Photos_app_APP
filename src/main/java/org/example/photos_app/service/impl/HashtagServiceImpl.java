@@ -14,27 +14,27 @@ import java.util.stream.Collectors;
 public class HashtagServiceImpl implements HashtagService {
 
     private final HashtagRepository hashtagRepository;
-
-    @Override
-    public Hashtag findOrCreate(String tag) {
-        if (tag == null) {
-            throw new IllegalArgumentException("Tag cannot be null");
-        }
-
-        String normalized = tag.trim();
-
-        if (normalized.isEmpty()) {
-            throw new IllegalArgumentException("Tag cannot be empty");
-        }
-
-        return hashtagRepository
-                .findByTag(normalized)
-                .orElseGet(() -> {
-                    Hashtag h = new Hashtag();
-                    h.setTag(normalized);
-                    return hashtagRepository.save(h);
-                });
-    }
+//
+//    @Override
+//    public Hashtag findOrCreate(String tag) {
+//        if (tag == null) {
+//            throw new IllegalArgumentException("Tag cannot be null");
+//        }
+//
+//        String normalized = tag.trim();
+//
+//        if (normalized.isEmpty()) {
+//            throw new IllegalArgumentException("Tag cannot be empty");
+//        }
+//
+//        return hashtagRepository
+//                .findByTag(normalized)
+//                .orElseGet(() -> {
+//                    Hashtag h = new Hashtag();
+//                    h.setTag(normalized);
+//                    return hashtagRepository.save(h);
+//                });
+//    }
 
     @Override
     public Set<Hashtag> findOrCreateAll(List<String> tags) {

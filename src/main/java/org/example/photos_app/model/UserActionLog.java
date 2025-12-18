@@ -6,6 +6,8 @@ import org.example.photos_app.model.enums.UserActionType;
 
 import java.time.LocalDateTime;
 
+//BUILDER
+
 @Entity
 @Table(name = "user_action_logs")
 @Getter

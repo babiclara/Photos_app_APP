@@ -28,10 +28,11 @@ import java.util.List;
 import java.util.Optional;
 
 //STRATEGY - usage limits per package (each limitstrategy has different rules, we are plugging all of them
-//in the code instead of writing if statements
+//in the code instead of writing if statements - updateuserusageonupload
 
 //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
 //TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
+//FACTORY -
 
 @Service
 @RequiredArgsConstructor
@@ -68,11 +69,11 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         return userRepository.findByEmail(email);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<User> findById(Long id) {
-        return userRepository.findById(id);
-    }
+//    @Override
+//    @Transactional(readOnly = true)
+//    public Optional<User> findById(Long id) {
+//        return userRepository.findById(id);
+//    }
 
     @Override
     public User registerLocalUser(String displayName,

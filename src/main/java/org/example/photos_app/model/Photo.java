@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+//BUILDER
+
 @Entity
 @Table(name = "photos")
 @Getter

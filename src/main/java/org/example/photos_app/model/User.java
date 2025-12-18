@@ -7,6 +7,8 @@ import org.example.photos_app.model.enums.UserRole;
 
 import java.time.LocalDateTime;
 
+//BUILDER
+
 @Entity
 @Table(name = "users")
 @Getter

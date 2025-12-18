@@ -7,10 +7,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+//REPOSITORY PATTERN
+
 @Repository
 public interface UserActionLogRepository extends JpaRepository<UserActionLog, Long> {
 
-    Page<UserActionLog> findByUserOrderByTimestampDesc(User user, Pageable pageable);
+//    Page<UserActionLog> findByUserOrderByTimestampDesc(User user, Pageable pageable);
 
     Page<UserActionLog> findAllByOrderByTimestampDesc(Pageable pageable);
 }

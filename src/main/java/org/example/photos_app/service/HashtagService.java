@@ -7,7 +7,7 @@ import java.util.Set;
 
 public interface HashtagService {
 
-    Hashtag findOrCreate(String tag);
+//    Hashtag findOrCreate(String tag);
 
     Set<Hashtag> findOrCreateAll(List<String> tags);
 }

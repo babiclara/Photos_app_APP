@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.util.Set;
 
+//BUILDER - creates a java object in memory
+
 @Entity
 @Table(name = "hashtags")
 @Getter

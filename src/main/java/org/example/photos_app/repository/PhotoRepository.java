@@ -9,6 +9,8 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 
+//REPOSITORY PATTERN
+
 @Repository
 public interface PhotoRepository extends JpaRepository<Photo, Long> {
 

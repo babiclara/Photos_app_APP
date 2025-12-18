@@ -8,6 +8,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+//REPOSITORY PATTERN
+
 @Repository
 public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
 

@@ -19,8 +19,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmail(String email);
 
-    Optional<User> findByAuthProviderAndProviderUserId(AuthProvider authProvider, String providerUserId);
-
+//    Optional<User> findByAuthProviderAndProviderUserId(AuthProvider authProvider, String providerUserId);
 
     @Query("SELECT u FROM User u WHERE u.requestedSubscriptionPackage IS NOT NULL AND u.requestedPackageEffectiveDate <= :now")
     List<User> findReadyForPackageActivation(LocalDateTime now);

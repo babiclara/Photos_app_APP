@@ -1,11 +1,10 @@
 package org.example.photos_app.service.impl;
 
 import lombok.RequiredArgsConstructor;
-import org.example.photos_app.model.Hashtag;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
-import org.example.photos_app.repository.HashtagRepository;
 import org.example.photos_app.repository.PhotoRepository;
+import org.example.photos_app.service.HashtagService;
 import org.example.photos_app.service.PhotoService;
 import org.example.photos_app.service.StorageService;
 import org.example.photos_app.service.UserService;
@@ -13,15 +12,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.Set;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,7 +28,7 @@ public class PhotoServiceImpl implements PhotoService {
     private final PhotoRepository photoRepository;
     private final StorageService storageService;
     private final UserService userService;
-    private final HashtagRepository hashtagRepository;
+    private final HashtagService hashtagService;
 
     @Override
     public Photo uploadPhoto(User owner,
@@ -42,7 +39,6 @@ public class PhotoServiceImpl implements PhotoService {
                              String resizeOption) throws IOException {
 
         long sizeBytes = file.getSize();
-
         userService.updateUserUsageOnUpload(owner, sizeBytes);
 
         String storedFilename = storageService.saveFile(file, format, resizeOption);
@@ -56,15 +52,13 @@ public class PhotoServiceImpl implements PhotoService {
         photo.setUploadDateTime(LocalDateTime.now());
         photo.setDescription(description);
 
-        photo.setHashtags(parseAndResolveHashtags(rawHashtags));
+        photo.setHashtags(hashtagService.findOrCreateAll(parseTags(rawHashtags)));
 
         return photoRepository.save(photo);
     }
 
-    private Set<Hashtag> parseAndResolveHashtags(String rawHashtags) {
-        if (rawHashtags == null || rawHashtags.isBlank()) {
-            return Collections.emptySet();
-        }
+    private List<String> parseTags(String rawHashtags) {
+        if (rawHashtags == null || rawHashtags.isBlank()) return List.of();
 
         return Arrays.stream(rawHashtags.split("[,\\s]+"))
                 .map(String::trim)
@@ -72,17 +66,7 @@ public class PhotoServiceImpl implements PhotoService {
                 .map(tag -> tag.startsWith("#") ? tag.substring(1) : tag)
                 .map(String::toLowerCase)
                 .distinct()
-                .map(this::findOrCreateTag)
-                .collect(Collectors.toSet());
-    }
-
-    private Hashtag findOrCreateTag(String tagValue) {
-        return hashtagRepository.findByTag(tagValue)
-                .orElseGet(() -> {
-                    Hashtag h = new Hashtag();
-                    h.setTag(tagValue);
-                    return hashtagRepository.save(h);
-                });
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -145,7 +129,7 @@ public class PhotoServiceImpl implements PhotoService {
         }
 
         photo.setDescription(description);
-        photo.setHashtags(parseAndResolveHashtags(rawHashtags));
+        photo.setHashtags(hashtagService.findOrCreateAll(parseTags(rawHashtags)));
 
         photoRepository.save(photo);
     }
@@ -165,13 +149,8 @@ public class PhotoServiceImpl implements PhotoService {
         boolean isOwner = photo.getOwner() != null
                 && photo.getOwner().getId().equals(currentUser.getId());
 
-//        if (!isOwner && !isAdmin) {
-//            throw new IllegalStateException("You are not allowed to delete this photo.");
-//        }
-
         if (photo.getOriginalFilePath() != null) {
             Path path = Paths.get(photo.getOriginalFilePath());
-
             if (!path.isAbsolute() && path.getParent() == null) {
                 path = Paths.get("uploads").resolve(path);
             }
@@ -185,5 +164,4 @@ public class PhotoServiceImpl implements PhotoService {
 
         photoRepository.delete(photo);
     }
-
 }
