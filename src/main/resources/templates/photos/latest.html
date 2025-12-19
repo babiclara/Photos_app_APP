@@ -308,7 +308,77 @@
                 </div>
             </div>
         </div>
+
+        <nav class="mt-3" th:if="${page != null}">
+            <ul class="pagination justify-content-center mb-0">
+
+                <!-- Previous -->
+                <li class="page-item" th:classappend="${page.first} ? 'disabled'">
+
+                    <!-- non-search -->
+                    <a class="page-link"
+                       th:if="${!isSearch}"
+                       th:href="@{/photos/all(page=${page.number - 1}, size=${page.size})}">
+                        Previous
+                    </a>
+
+                    <!-- search -->
+                    <a class="page-link"
+                       th:if="${isSearch}"
+                       th:href="@{/photos/search(
+                    hashtag=${hashtag},
+                    author=${author},
+                    minSize=${minSize},
+                    maxSize=${maxSize},
+                    from=${from},
+                    to=${to},
+                    page=${page.number - 1},
+                    size=${page.size}
+               )}">
+                        Previous
+                    </a>
+
+                </li>
+
+                <!-- Page X of Y -->
+                <li class="page-item disabled">
+            <span class="page-link">
+                Page <span th:text="${page.number + 1}"></span>
+                of <span th:text="${page.totalPages}"></span>
+            </span>
+                </li>
+
+                <li class="page-item" th:classappend="${page.last} ? 'disabled'">
+
+                    <a class="page-link"
+                       th:if="${!isSearch}"
+                       th:href="@{/photos/all(page=${page.number + 1}, size=${page.size})}">
+                        Next
+                    </a>
+
+                    <a class="page-link"
+                       th:if="${isSearch}"
+                       th:href="@{/photos/search(
+                    hashtag=${hashtag},
+                    author=${author},
+                    minSize=${minSize},
+                    maxSize=${maxSize},
+                    from=${from},
+                    to=${to},
+                    page=${page.number + 1},
+                    size=${page.size}
+               )}">
+                        Next
+                    </a>
+
+                </li>
+
+            </ul>
+        </nav>
+
+
     </div>
+
 
 </main>
 

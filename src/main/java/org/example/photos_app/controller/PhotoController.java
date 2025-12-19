@@ -242,12 +242,17 @@ public class PhotoController {
     @GetMapping("/latest")
     public String latestPhotos(Model model) {
         Page<Photo> latest = photoService.getLatestPhotos(PageRequest.of(0, 24));
+
         model.addAttribute("photos", latest.getContent());
+        model.addAttribute("page", latest);
+        model.addAttribute("isSearch", false);
+
         return "photos/latest";
     }
 
+
     @GetMapping("/all")
-    public String allPhotos(@PageableDefault(size = 24, sort = "uploadDateTime", direction = Sort.Direction.DESC)
+    public String allPhotos(@PageableDefault(size = 8, sort = "uploadDateTime", direction = Sort.Direction.DESC)
                             Pageable pageable,
                             Model model) {
 
