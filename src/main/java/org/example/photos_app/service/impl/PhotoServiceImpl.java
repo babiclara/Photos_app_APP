@@ -20,6 +20,8 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.LinkedHashSet;
+
 
 @Service
 @RequiredArgsConstructor
@@ -65,9 +67,11 @@ public class PhotoServiceImpl implements PhotoService {
                 .filter(s -> !s.isBlank())
                 .map(tag -> tag.startsWith("#") ? tag.substring(1) : tag)
                 .map(String::toLowerCase)
-                .distinct()
-                .collect(Collectors.toList());
+                .collect(Collectors.toCollection(LinkedHashSet::new))
+                .stream()
+                .toList();
     }
+
 
     @Override
     public Photo save(Photo photo) {

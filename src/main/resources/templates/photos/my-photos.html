@@ -219,8 +219,10 @@
                                     <input type="text"
                                            class="form-control form-control-sm"
                                            name="hashtags"
-                                           placeholder="#cat #sunset">
+                                           th:value="${#strings.listJoin(photo.hashtags.![tag], ' ')}"
+                                           placeholder="cat sunset travel">
                                 </div>
+
 
                                 <button type="submit"
                                         class="btn btn-dark btn-sm mt-1">
