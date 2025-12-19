@@ -12,6 +12,12 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 
+//DEPENDENCY INJECTION - The repository dependency is injected, not manually created
+//EXAMPLE :  private final UserActionLogRepository userActionLogRepository;
+
+//SERVICE
+
+
 @Service
 @RequiredArgsConstructor
 public class UserActionLogServiceImpl implements UserActionLogService {

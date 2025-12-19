@@ -13,7 +13,7 @@ import java.util.Optional;
 @Repository
 public interface HashtagRepository extends JpaRepository<Hashtag, Long> {
 
-    Optional<Hashtag> findByTag(String tag);
+//    Optional<Hashtag> findByTag(String tag);
 
     List<Hashtag> findByTagIn(Collection<String> tags);
 }

@@ -22,42 +22,6 @@
             <a th:href="@{/user/home}" class="ms-1">Go to your dashboard.</a>
         </div>
     </div>
-    <section>
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h5 mb-0">Latest uploaded photos</h2>
-            <a th:href="@{/photos/latest}" class="btn btn-outline-secondary btn-sm">
-                View more photos
-            </a>
-        </div>
-
-        <div th:if="${photos == null or #lists.isEmpty(photos)}">
-            <div class="alert alert-info small">
-                No photos have been uploaded yet.
-            </div>
-        </div>
-
-        <div th:if="${photos != null and !#lists.isEmpty(photos)}">
-            <div class="row g-3">
-                <div class="col-6 col-md-4 col-lg-3" th:each="photo : ${photos}">
-                    <div class="card photo-card shadow-sm app-card h-100 text-center">
-                        <img th:src="@{'/uploads/' + ${photo.filename}}"
-                             class="card-img-top"
-                             alt="photo">
-                        <div class="card-body p-2">
-                            <div class="small fw-semibold text-truncate"
-                                 th:text="${photo.originalFilename}">
-                                filename
-                            </div>
-                            <div class="text-muted small"
-                                 th:text="${photo.sizeBytes + ' bytes'}">
-                                size
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

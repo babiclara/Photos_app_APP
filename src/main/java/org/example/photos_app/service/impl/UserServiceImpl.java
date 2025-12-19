@@ -32,7 +32,7 @@ import java.util.Optional;
 
 //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
 //TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
-//FACTORY -
+//FACTORY - decides what strategy user gets and hides the logic from the rest of the application
 
 @Service
 @RequiredArgsConstructor
@@ -241,6 +241,18 @@ public class UserServiceImpl implements UserService, UserDetailsService {
 
         userRepository.save(user);
     }
+
+    @Override
+    public User normalizeDailyUsage(User user) {
+        if (user.getLastUploadAt() == null) return user;
+
+        if (!user.getLastUploadAt().toLocalDate().isEqual(LocalDate.now())) {
+            user.setUploadsToday(0);
+            userRepository.save(user);
+        }
+        return user;
+    }
+
 
 
 }

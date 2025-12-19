@@ -26,4 +26,6 @@ public interface UserService {
 
     List<User> findAllUsers();
     void adminUpdateUserPackage(Long userId, Long packageId);
+
+    User normalizeDailyUsage(User user);
 }

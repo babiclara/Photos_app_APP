@@ -4,10 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.Photo;
 import org.example.photos_app.model.User;
 import org.example.photos_app.model.enums.UserActionType;
-import org.example.photos_app.service.CurrentUserService;
-import org.example.photos_app.service.ImageProcessingService;
-import org.example.photos_app.service.PhotoService;
-import org.example.photos_app.service.UserActionLogService;
+import org.example.photos_app.service.*;
 import org.example.photos_app.util.PhotoSearchHelper;
 import org.example.photos_app.web.dto.DownloadOptions;
 import org.example.photos_app.web.dto.ProcessedImageResult;
@@ -38,6 +35,7 @@ public class PhotoController {
     private final ImageProcessingService imageProcessingService;
     private final UserActionLogService userActionLogService;
     private final CurrentUserService currentUserService;
+    private final UserService userService;
 
     private User requireCurrentUser() {
         return currentUserService.getRequiredCurrentUser();
@@ -48,7 +46,11 @@ public class PhotoController {
     }
 
     @GetMapping("/upload")
-    public String showUploadForm() {
+    public String showUploadForm(Model model) {
+        User user = requireCurrentUser();
+        userService.normalizeDailyUsage(user);
+
+        model.addAttribute("user", user);
         return "photos/upload";
     }
 
@@ -238,4 +240,6 @@ public class PhotoController {
         ra.addFlashAttribute("success", "Photo deleted.");
         return "redirect:/photos/all";
     }
+
+
 }

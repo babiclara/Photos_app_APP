@@ -15,15 +15,14 @@
     <div class="mb-4">
         <h1 class="h3 mb-1">Usage Overview</h1>
     </div>
+
     <div class="row g-4">
         <div class="col-md-8">
             <div class="card shadow-sm app-card">
                 <div class="card-body">
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                            <h2 class="h5 mb-1">Your Current Usage</h2>
-                        </div>
+                        <h2 class="h5 mb-0">Your Current Usage</h2>
 
                         <span class="badge bg-dark package-badge"
                               th:text="${currentUser.subscriptionPackage.name}">
@@ -37,42 +36,30 @@
                         <span th:text="${currentUser.requestedSubscriptionPackage.name}"></span><br>
 
                         <strong>Becomes active:</strong>
-                        <span th:text="${#temporals.format(currentUser.requestedPackageEffectiveDate, 'dd.MM.yyyy HH:mm')}">
-                            Tomorrow
+                        <span th:text="${#temporals.format(
+                            currentUser.requestedPackageEffectiveDate,
+                            'dd.MM.yyyy HH:mm')}">
                         </span>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <div class="d-flex justify-content-between">
-                            <span class="fw-semibold">Daily Uploads</span>
+                            <span class="fw-semibold">Daily uploads</span>
                             <span class="small">
                                 <span th:text="${currentUser.uploadsToday}">0</span> /
                                 <span th:text="${currentUser.subscriptionPackage.maxDailyUploads}">0</span>
                             </span>
                         </div>
-
-                        <div class="progress mt-1" style="height: 8px;">
-                            <div class="progress-bar bg-dark"
-                                 role="progressbar"
-                                 th:style="'width:' + (${currentUser.uploadsToday} * 100 / ${currentUser.subscriptionPackage.maxDailyUploads}) + '%'">
-                            </div>
-                        </div>
                     </div>
 
-                    <div class="mb-4">
+                    <div class="mb-3">
                         <div class="d-flex justify-content-between">
-                            <span class="fw-semibold">Storage Used</span>
+                            <span class="fw-semibold">Storage used</span>
                             <span class="small">
-                            <span th:text="${#numbers.formatDecimal(currentUser.currentStorageUsedMb, 1, 2)}">0</span> MB /
-                            <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</span> MB
-                        </span>
-                        </div>
-
-                        <div class="progress mt-1" style="height: 8px;">
-                            <div class="progress-bar bg-secondary"
-                                 role="progressbar"
-                                 th:style="'width:' + (${currentUser.currentStorageUsedMb} * 100.0 / ${currentUser.subscriptionPackage.maxTotalStorageMb}) + '%'">
-                            </div>
+                                <span th:text="${#numbers.formatDecimal(
+                                    currentUser.currentStorageUsedMb, 1, 2)}">0</span> MB /
+                                <span th:text="${currentUser.subscriptionPackage.maxTotalStorageMb}">0</span> MB
+                            </span>
                         </div>
                     </div>
 
@@ -91,10 +78,12 @@
                     </dl>
 
                     <div class="mt-4">
-                        <a th:href="@{/user/packages/change}" class="btn btn-outline-dark btn-sm">
+                        <a th:href="@{/user/packages/change}"
+                           class="btn btn-outline-dark btn-sm">
                             Change Package
                         </a>
                     </div>
+
                 </div>
             </div>
         </div>
