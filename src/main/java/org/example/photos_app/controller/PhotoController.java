@@ -88,14 +88,13 @@ public class PhotoController {
                                @RequestParam(required = false) String to,
                                @RequestParam(defaultValue = "0") int page,
                                @RequestParam(defaultValue = "24") int size,
-                               @RequestParam(name = "showAll", defaultValue = "false") boolean showAll,
                                Model model) {
 
         LocalDateTime fromDt = parseDateTime(from);
         LocalDateTime toDt = parseDateTime(to);
 
         if (!PhotoSearchHelper.hasAnyFilter(hashtag, author, minSize, maxSize, fromDt, toDt)) {
-            return "redirect:/photos/all?showAll=" + showAll;
+            return "redirect:/photos/all";
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
@@ -113,7 +112,6 @@ public class PhotoController {
         model.addAttribute("photos", filtered);
         model.addAttribute("page", basePage);
         model.addAttribute("isSearch", true);
-        model.addAttribute("showAll", showAll);
 
         model.addAttribute("hashtag", hashtag);
         model.addAttribute("author", author);
@@ -239,6 +237,27 @@ public class PhotoController {
         photoService.deletePhoto(id, currentUser, isAdmin());
         ra.addFlashAttribute("success", "Photo deleted.");
         return "redirect:/photos/all";
+    }
+
+    @GetMapping("/latest")
+    public String latestPhotos(Model model) {
+        Page<Photo> latest = photoService.getLatestPhotos(PageRequest.of(0, 24));
+        model.addAttribute("photos", latest.getContent());
+        return "photos/latest";
+    }
+
+    @GetMapping("/all")
+    public String allPhotos(@PageableDefault(size = 24, sort = "uploadDateTime", direction = Sort.Direction.DESC)
+                            Pageable pageable,
+                            Model model) {
+
+        Page<Photo> photoPage = photoService.getLatestPhotos(pageable);
+
+        model.addAttribute("photos", photoPage.getContent());
+        model.addAttribute("page", photoPage);
+        model.addAttribute("isSearch", false);
+
+        return "photos/latest";
     }
 
 

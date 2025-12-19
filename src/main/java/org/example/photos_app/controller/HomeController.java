@@ -27,35 +27,4 @@ public class HomeController {
         model.addAttribute("page", page);
         return "index";
     }
-
-    @GetMapping("/photos/latest")
-    public String latestPhotos(Model model) {
-        Page<Photo> latest = photoService.getLatestPhotos(PageRequest.of(0, 24));
-        model.addAttribute("photos", latest.getContent());
-        return "photos/latest";
-    }
-
-    @GetMapping("/photos/all")
-    public String allPhotos(@RequestParam(name = "showAll", defaultValue = "false") boolean showAll,
-                            @RequestParam(defaultValue = "0") int page,
-                            @RequestParam(defaultValue = "24") int size,
-                            Model model) {
-
-        Page<Photo> photoPage;
-
-        if (showAll) {
-            Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
-            photoPage = photoService.getLatestPhotos(pageable);
-        } else {
-            Pageable pageable = PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "uploadDateTime"));
-            photoPage = photoService.getLatestPhotos(pageable);
-        }
-
-        model.addAttribute("photos", photoPage.getContent());
-        model.addAttribute("page", photoPage);
-        model.addAttribute("showAll", showAll);
-        model.addAttribute("isSearch", false);
-
-        return "photos/latest";
-    }
 }
