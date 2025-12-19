@@ -110,10 +110,12 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
     }
 
     private BufferedImage applyBlur(BufferedImage img, String strength) {
+        img = toConvolveCompatible(img);   // <-- add this line
+
         int size;
         if ("HIGH".equalsIgnoreCase(strength)) size = 15;
         else if ("LOW".equalsIgnoreCase(strength)) size = 5;
-        else size = 9; // MEDIUM
+        else size = 9;
 
         float[] data = new float[size * size];
         float v = 1.0f / (size * size);
@@ -122,7 +124,7 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
         Kernel kernel = new Kernel(size, size, data);
         ConvolveOp op = new ConvolveOp(kernel, ConvolveOp.EDGE_NO_OP, null);
 
-        BufferedImage out = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_RGB);
+        BufferedImage out = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
         op.filter(img, out);
         return out;
     }
@@ -176,4 +178,20 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
         if (dot < 0) return filename;
         return filename.substring(0, dot);
     }
+
+    private BufferedImage toConvolveCompatible(BufferedImage src) {
+        if (src == null) return null;
+
+        if (src.getType() == BufferedImage.TYPE_INT_ARGB || src.getType() == BufferedImage.TYPE_INT_RGB) {
+            return src;
+        }
+
+        BufferedImage copy = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = copy.createGraphics();
+        g.setComposite(AlphaComposite.Src);
+        g.drawImage(src, 0, 0, null);
+        g.dispose();
+        return copy;
+    }
+
 }
