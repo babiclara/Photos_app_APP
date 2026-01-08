@@ -45,6 +45,9 @@ dependencies {
 
     implementation 'com.h2database:h2'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation "org.apache.commons:commons-imaging:1.0-alpha3"
+
 }
 
 tasks.named('test') {

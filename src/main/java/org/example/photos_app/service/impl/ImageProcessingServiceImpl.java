@@ -1,5 +1,7 @@
 package org.example.photos_app.service.impl;
 
+import org.apache.commons.imaging.ImageFormats;
+import org.apache.commons.imaging.Imaging;
 import org.example.photos_app.service.ImageProcessingService;
 import org.example.photos_app.web.dto.DownloadOptions;
 import org.example.photos_app.web.dto.ProcessedImageResult;
@@ -156,14 +158,33 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
         };
     }
 
-    private byte[] toBytes(BufferedImage img, String format) throws Exception {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        boolean ok = ImageIO.write(img, format, baos);
-        if (!ok) {
-            throw new IllegalStateException("No ImageIO writer for format: " + format);
+    private byte[] toBytes(BufferedImage img, String format) {
+        try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+            if ("bmp".equalsIgnoreCase(format)) {
+                if (img.getType() != BufferedImage.TYPE_INT_RGB) {
+                    BufferedImage rgb = new BufferedImage(
+                            img.getWidth(),
+                            img.getHeight(),
+                            BufferedImage.TYPE_INT_RGB
+                    );
+                    Graphics2D g = rgb.createGraphics();
+                    g.drawImage(img, 0, 0, null);
+                    g.dispose();
+                    img = rgb;
+                }
+                Imaging.writeImage(img, baos, ImageFormats.BMP);
+            } else {
+                boolean ok = ImageIO.write(img, format, baos);
+                if (!ok) {
+                    throw new IllegalStateException("No ImageIO writer for format: " + format);
+                }
+            }
+            return baos.toByteArray();
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to process image: " + e.getMessage(), e);
         }
-        return baos.toByteArray();
     }
+
 
     private String getExtension(String filename) {
         if (filename == null) return null;
