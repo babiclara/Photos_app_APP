@@ -1,5 +1,5 @@
 package org.example.photos_app.service.impl;
-
+//
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.User;
 import org.example.photos_app.model.UserActionLog;
@@ -13,8 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 
 //DEPENDENCY INJECTION - The repository dependency is injected, not manually created
-//EXAMPLE :  private final UserActionLogRepository userActionLogRepository;
-
 //SERVICE
 
 

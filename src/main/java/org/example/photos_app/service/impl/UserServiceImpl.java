@@ -1,5 +1,5 @@
 package org.example.photos_app.service.impl;
-
+//
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.SubscriptionPackage;
 import org.example.photos_app.model.User;
@@ -27,12 +27,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-//STRATEGY - usage limits per package (each limitstrategy has different rules, we are plugging all of them
+//STRATEGY - usage limits per package (each limit strategy has different rules, we are plugging all of them
 //in the code instead of writing if statements - updateuserusageonupload
 
 //ADAPTER PATTERN - UserServiceImpl acts as an Adapter between User and Spring Security’s UserDetails.
 //TRANSACTION SCRIPT - if everything in the method succeeds then commit if not then rollback
-//FACTORY - decides what strategy user gets and hides the logic from the rest of the application
+//FACTORY - decides what strategy user gets and hides the logic from the rest of the application - updateuserusageonupload
 
 @Service
 @RequiredArgsConstructor

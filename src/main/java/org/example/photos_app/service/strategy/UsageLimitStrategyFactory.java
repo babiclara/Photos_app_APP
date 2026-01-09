@@ -1,5 +1,5 @@
 package org.example.photos_app.service.strategy;
-
+//
 //FACTORY DESIGN PATTERN - because it returns strategy objects based on input
 
 import org.example.photos_app.model.SubscriptionPackage;

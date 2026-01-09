@@ -15,6 +15,8 @@ import java.awt.image.Kernel;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Path;
 
+//mby strategy
+
 @Service
 public class ImageProcessingServiceImpl implements ImageProcessingService {
 
@@ -112,7 +114,7 @@ public class ImageProcessingServiceImpl implements ImageProcessingService {
     }
 
     private BufferedImage applyBlur(BufferedImage img, String strength) {
-        img = toConvolveCompatible(img);   // <-- add this line
+        img = toConvolveCompatible(img);
 
         int size;
         if ("HIGH".equalsIgnoreCase(strength)) size = 15;

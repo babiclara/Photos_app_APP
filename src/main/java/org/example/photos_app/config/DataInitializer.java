@@ -1,5 +1,5 @@
 package org.example.photos_app.config;
-
+//
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.photos_app.model.SubscriptionPackage;
