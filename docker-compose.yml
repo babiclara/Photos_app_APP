@@ -1,0 +1,44 @@
+# docker-compose.yml — Photos_app + Postgres (O8)
+# Run with:  docker compose up --build
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: photos_postgres
+    environment:
+      POSTGRES_DB: photos_app
+      POSTGRES_USER: photos_user
+      POSTGRES_PASSWORD: photos_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U photos_user -d photos_app"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: photos_app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/photos_app
+      SPRING_DATASOURCE_USERNAME: photos_user
+      SPRING_DATASOURCE_PASSWORD: photos_password
+      # Pass OAuth secrets from your .env file (don't commit them!)
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-placeholder}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-placeholder}
+      SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-placeholder}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+
+volumes:
+  postgres_data:
+  uploads_data:

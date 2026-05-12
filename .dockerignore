@@ -1,0 +1,14 @@
+.git
+.gitignore
+.idea
+.vscode
+*.iml
+build/
+.gradle/
+target/
+out/
+uploads/
+*.log
+.env
+README.md
+docs/

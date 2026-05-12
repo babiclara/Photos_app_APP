@@ -36,14 +36,14 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")
                         .usernameParameter("email")
                         .passwordParameter("password")
-                        .successHandler((_, response, _) -> {
+                        .successHandler((request, response, authentication) -> {
                             response.sendRedirect("/user/home");
                         })
                         .permitAll()
                 )
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
-                        .successHandler((_, response, _) -> {
+                        .successHandler((request, response, authentication) -> {
                             response.sendRedirect("/user/home");
                         })
                 )

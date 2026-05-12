@@ -8,12 +8,6 @@ group = 'org.example'
 version = '0.0.1-SNAPSHOT'
 description = 'Photos_app'
 
-//java {
-//    toolchain {
-//        languageVersion = JavaLanguageVersion.of(17)
-//    }
-//}
-
 configurations {
     compileOnly {
         extendsFrom annotationProcessor
@@ -25,29 +19,38 @@ repositories {
 }
 
 dependencies {
+    // === Main dependencies ===
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+
+    // === AOP (O6) - renamed in Spring Boot 4.0 ===
+    implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+
+    // === Metrics & monitoring (O9) ===
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+
+    // === Misc ===
+    implementation 'com.h2database:h2:2.2.224'
+    implementation 'org.apache.commons:commons-imaging:1.0-alpha3'
+
+    // === Lombok ===
     compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    // === DB drivers ===
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
     runtimeOnly 'com.mysql:mysql-connector-j'
     runtimeOnly 'org.postgresql:postgresql'
-    annotationProcessor 'org.projectlombok:lombok'
-    testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-security-oauth2-client-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-thymeleaf-test'
-    testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test-classic'
+    testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-
-    implementation 'com.h2database:h2'
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    runtimeOnly 'org.postgresql:postgresql'
-    implementation "org.apache.commons:commons-imaging:1.0-alpha3"
-
 }
 
 tasks.named('test') {
