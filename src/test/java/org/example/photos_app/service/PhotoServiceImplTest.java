@@ -28,6 +28,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class PhotoServiceImplTest {
 
+//means Mockito builds the real service but injects the fake dependencies.
     @Mock private PhotoRepository photoRepository;
     @Mock private StorageService storageService;
     @Mock private UserService userService;

@@ -29,7 +29,6 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/photos_app
       SPRING_DATASOURCE_USERNAME: photos_user
       SPRING_DATASOURCE_PASSWORD: photos_password
-      # Pass OAuth secrets from your .env file (don't commit them!)
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-placeholder}
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-placeholder}
       SPRING_SECURITY_OAUTH2_CLIENT_REGISTRATION_GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-placeholder}
